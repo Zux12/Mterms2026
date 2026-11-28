@@ -17,7 +17,18 @@ function mongoEndpoint(uri){
   const u=new URL(uri);
   if(!['mongodb:','mongodb+srv:'].includes(u.protocol)||!u.host||!u.username)
    throw Error('invalid-mongodb-endpoint');
-  // Host/seed set and scheme only; credentials and app's default DB may differ.
+  // A matching hostname alone is not sufficient: a custom SRV service can
+  // resolve another seedlist, and a SOCKS proxy can redirect the connection.
+  // This metadata audit accepts only direct connections / standard SRV discovery.
+  // Inspect both URIs, case-insensitively, including encoded and duplicate keys.
+  let serviceCount=0;
+  for(const [name,value] of u.searchParams){
+   const key=name.toLowerCase();
+   if(key.startsWith('proxy'))throw Error('unsupported-mongodb-proxy');
+   if(key==='srvservicename' && (++serviceCount!==1 || u.protocol!=='mongodb+srv:' || value!=='mongodb'))
+    throw Error('unsupported-mongodb-srv-service');
+  }
+  // Host/seed set and scheme; credentials and default DB may legitimately differ.
   return u.protocol+'//'+u.host.toLowerCase();
  }catch{throw Error('invalid-mongodb-endpoint');}
 }

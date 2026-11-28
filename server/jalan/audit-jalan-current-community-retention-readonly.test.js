@@ -149,3 +149,19 @@ test('manual original-app retention secrets are scoped only to audit execution',
  }
  assert.match(parts[1],/run: node server\/jalan\/audit-jalan-current-community-retention-readonly\.js/);
 });
+
+// Equal hostnames are not proof of the same deployment when connection
+// options can select another DNS seedlist or proxy the socket.
+test('rejects alternate SRV service and proxy options on either URI before Mongo access',async()=>{
+ const options=['srvServiceName=other','SRVSERVICENAME=other','%73rvServiceName=other',
+  'srvServiceName=mongodb&SRVSERVICENAME=mongodb','proxyHost=proxy.invalid',
+  'ProxyPort=1080','proxyUsername=example','proxyPassword=fake'];
+ assert.equal(mongoEndpoint(URI+'?srvServiceName=mongodb'),mongoEndpoint(URI));
+ for(const option of options){
+  for(const which of ['readonly','deployed']){
+   const m=mockMongo(),{fetcher}=appFetch({database:'mongodb+srv://owner:secret@local.invalid/other'+(which==='deployed'?'?'+option:'')});
+   await assert.rejects(audit({...params(fetcher,m.client),uri:URI+(which==='readonly'?'?'+option:'')}),/invalid-mongodb-endpoint/);
+   assert.deepEqual(m.calls,[]);
+  }
+ }
+});
