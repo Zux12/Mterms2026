@@ -1,7 +1,7 @@
 'use strict';
 // Dedicated JALAN collections only. No location in request URLs or application logs.
 const crypto=require('node:crypto'),P=require('./report-policy');
-const {createFlowService,segmentOk}=require('./community-reports-flow');
+const segmentOk = value => typeof value === 'string' && /^s[a-f0-9]{16}$/.test(value);
 const publicEvent=e=>({id:e.id,type:e.type,...(segmentOk(e.segment)?{segment:e.segment}:{}),...(e.trafficSeverity?{trafficSeverity:e.trafficSeverity}:{}),position:e.position,heading:e.heading,road:e.road,createdAt:e.createdAt,updatedAt:e.updatedAt,expiresAt:e.expiresAt,contributors:Array.isArray(e.contributors)?e.contributors.length:e.contributors,active:e.active,...(e.type==='traffic'?{status:(Array.isArray(e.contributors)?e.contributors.length:e.contributors)>1?'confirmed':'reported'}:{})});
 function createService({repository,secret,now=Date.now,id=()=>crypto.randomUUID()}){
  const hash=value=>crypto.createHmac('sha256',secret).update(value).digest('hex');
@@ -44,7 +44,8 @@ function createService({repository,secret,now=Date.now,id=()=>crypto.randomUUID(
   }
  };
 }
-function createRouter({express,mongoose,env=process.env}){
+function createRouter({express,mongoose,env=process.env,traffic=require('./private-traffic')}){
+ const {createFlowService,quoteConditions}=traffic;
  const router=express.Router(),buckets=new Map(),db=mongoose.connection.useDb('jalan_navigation',{useCache:true});
  const schema=new mongoose.Schema({_id:String,revision:Number,events:[mongoose.Schema.Types.Mixed],expiresAt:Date},{versionKey:false,collection:'community_report_buckets'});schema.index({expiresAt:1},{expireAfterSeconds:0});
  const Model=db.models.CommunityReportBucket||db.model('CommunityReportBucket',schema);
@@ -57,14 +58,14 @@ function createRouter({express,mongoose,env=process.env}){
   ]);return rows.map(r=>r.event);
  }};
  router.use((req,res,next)=>{res.set('Cache-Control','no-store');if(req.query&&Object.keys(req.query).length)return res.status(400).json({error:'Use JSON body; location query parameters are not accepted.'});if(req.get('origin')&&!['https://zux12.github.io','https://mterms2026.com','https://www.mterms2026.com'].includes(req.get('origin')))return res.status(403).json({error:'Origin not allowed.'});next();});
- router.get('/health',(_req,res)=>res.json({ok:true,service:'jalan-community-reports',version:3,flowVersion:3}));
+ router.get('/health',(_req,res)=>res.json({ok:true,service:'jalan-community-reports',version:3,flowVersion:3,etaVersion:1}));
  router.use(express.json({limit:'12kb'}));
  router.use((req,res,next)=>{
   const at=Date.now();
   for(const [key,b]of buckets)if(b.until<=at)buckets.delete(key);
   // Traffic observations from phones behind one carrier address must not use
   // the request allowance for explicit reports, votes or nearby lookups.
-  const scope=req.path==='/flow/observe'?'observe':req.path==='/flow/read'?'read':'reports';
+  const scope=req.path==='/flow/observe'?'observe':(req.path==='/flow/read'||req.path==='/flow/eta')?'read':'reports';
   const key=scope+'|'+(req.ip||'unknown'),b=buckets.get(key)||{n:0,until:at+60000};
   if(buckets.size>=10000&&!buckets.has(key))return res.status(429).json({error:'Please try again shortly.'});
   buckets.set(key,b);
@@ -82,6 +83,10 @@ function createRouter({express,mongoose,env=process.env}){
   try{const r=await Flow.updateOne({_id:key,revision},{$set:value},{upsert:revision===0});return !!(r.modifiedCount||r.upsertedCount);}
   catch(e){if(e.code===11000)return false;throw e;}
  },read:(regions,at)=>Flow.find({region:{$in:regions},'state.expiresAt':{$gt:at}},{segment:1,state:1,_id:0}).limit(3000).lean()};
+ router.post('/flow/eta',(req,res)=>{
+  try { res.json(quoteConditions(req.body)); }
+  catch (error) { res.status(error.status || 503).json({error:error.status ? error.message : 'Traffic estimate unavailable.'}); }
+ });
  for(const method of ['read','observe'])router.post('/flow/'+method,async(req,res)=>{
   try{const flow=createFlowService({store,secret:env.JALAN_HASH_SECRET,clear:service().clearFromFlow});res.json(await flow[method](req.body));}
   catch(e){res.status(e.status||503).json({error:e.status?e.message:'Traffic service unavailable.'});}

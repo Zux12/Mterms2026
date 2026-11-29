@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "dev": "node server/app.js",
+    "heroku-postbuild": "node server/jalan/install-private-traffic.cjs",
     "seed:pricing": "node scripts/seedPricing.js"
   },
   "engines": {
