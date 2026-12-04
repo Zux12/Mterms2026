@@ -441,4 +441,6 @@ router.get('/members/export.csv',requireAdmin,async(req,res)=>{
   } catch(err) {console.error('BIRT members export error:',err);return res.status(500).json({status:'error',message:'Unable to export members.'})}
 });
 
+router.use('/pharmaquest', requireAdmin, require('./pharmaquest/routes').admin);
+
 module.exports = router;

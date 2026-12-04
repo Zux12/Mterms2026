@@ -1,0 +1,326 @@
+[
+  {
+    "round": 0,
+    "drug": "Metoclopramide",
+    "answer": "D₂ receptors in the CTZ",
+    "options": [
+      "D₂ receptors in the CTZ",
+      "5-HT₃ receptors on vagal nerves",
+      "NK₁ receptors in the brainstem",
+      "H₁ receptors in vestibular pathways"
+    ],
+    "explanation": "D₂ antagonism reduces dopamine-mediated emetic signalling from the CTZ."
+  },
+  {
+    "round": 0,
+    "drug": "Ondansetron",
+    "answer": "5-HT₃ receptors on vagal afferents and in the CTZ",
+    "options": [
+      "5-HT₃ receptors on vagal afferents and in the CTZ",
+      "D₂ receptors in the CTZ",
+      "Muscarinic receptors in the vestibular pathway",
+      "Peripheral μ-opioid receptors"
+    ],
+    "explanation": "It blocks serotonin-mediated emetic signals at peripheral and central sites."
+  },
+  {
+    "round": 0,
+    "drug": "Aprepitant",
+    "answer": "NK₁ receptors in brainstem emetic pathways",
+    "options": [
+      "NK₁ receptors in brainstem emetic pathways",
+      "5-HT₃ receptors on vagal afferents",
+      "D₂ receptors in the CTZ",
+      "SGLT1 in the intestinal epithelium"
+    ],
+    "explanation": "NK₁ antagonism blocks substance P-mediated signalling."
+  },
+  {
+    "round": 0,
+    "drug": "Hyoscine",
+    "answer": "Muscarinic receptors in vestibular and emetic pathways",
+    "options": [
+      "Muscarinic receptors in vestibular and emetic pathways",
+      "NK₁ receptors in the CTZ",
+      "5-HT₃ receptors on vagal afferents",
+      "Peripheral μ-opioid receptors"
+    ],
+    "explanation": "Antimuscarinic action reduces acetylcholine-mediated vestibular input."
+  },
+  {
+    "round": 0,
+    "drug": "Lactulose",
+    "answer": "Intestinal lumen; bacterial fermentation in the colon",
+    "options": [
+      "Intestinal lumen; bacterial fermentation in the colon",
+      "D₂ receptors in the CTZ",
+      "Peripheral μ-opioid receptors",
+      "H₁ receptors in vestibular pathways"
+    ],
+    "explanation": "Lactulose is poorly absorbed and fermented by colonic bacteria; it increases luminal osmotic activity."
+  },
+  {
+    "round": 0,
+    "drug": "Senna",
+    "answer": "Colonic enteric pathways following bacterial activation",
+    "options": [
+      "Colonic enteric pathways following bacterial activation",
+      "SGLT1 in the small intestine",
+      "5-HT₃ receptors in the CTZ",
+      "Histamine H₁ receptors"
+    ],
+    "explanation": "Senna is activated in the colon and stimulates motility and secretion."
+  },
+  {
+    "round": 0,
+    "drug": "Loperamide",
+    "answer": "Peripheral μ-opioid receptors in the intestinal wall",
+    "options": [
+      "Peripheral μ-opioid receptors in the intestinal wall",
+      "Muscarinic receptors in the vestibular system",
+      "D₂ receptors in the CTZ",
+      "SGLT1 in the intestinal epithelium"
+    ],
+    "explanation": "It activates peripheral μ-opioid receptors and reduces acetylcholine release in enteric pathways."
+  },
+  {
+    "round": 0,
+    "drug": "Bismuth subsalicylate",
+    "answer": "Gastrointestinal mucosa and luminal contents; antisecretory action",
+    "options": [
+      "Gastrointestinal mucosa and luminal contents; antisecretory action",
+      "D₂ receptors in the CTZ",
+      "H₁ receptors in the brainstem",
+      "NK₁ receptors in emetic pathways"
+    ],
+    "explanation": "Bismuth has local mucosal and antimicrobial effects; salicylate contributes to reduced secretion."
+  },
+  {
+    "round": 0,
+    "drug": "Oral rehydration solution (ORS)",
+    "answer": "Sodium–glucose cotransporter SGLT1 in the small intestine",
+    "options": [
+      "Sodium–glucose cotransporter SGLT1 in the small intestine",
+      "Peripheral μ-opioid receptors",
+      "D₂ receptors in the CTZ",
+      "NK₁ receptors in the brainstem"
+    ],
+    "explanation": "Sodium and glucose uptake via SGLT1 promotes water absorption."
+  },
+  {
+    "round": 1,
+    "drug": "Metoclopramide",
+    "answer": "Reduces drug-induced nausea and vomiting",
+    "options": [
+      "Reduces drug-induced nausea and vomiting",
+      "Prevents motion sickness through H₁ blockade",
+      "Increases intestinal water absorption",
+      "Reduces diarrhoea by slowing peristalsis"
+    ],
+    "explanation": "D₂ blockade reduces activation of the vomiting centre. See slides 19 and 23."
+  },
+  {
+    "round": 1,
+    "drug": "Ondansetron",
+    "answer": "Reduces chemotherapy-related and postoperative vomiting",
+    "options": [
+      "Reduces chemotherapy-related and postoperative vomiting",
+      "Reduces vomiting by blocking substance P",
+      "Softens stool by retaining water",
+      "Replaces lost electrolytes"
+    ],
+    "explanation": "Serotonin released from enterochromaffin cells can trigger vagal signalling; 5-HT₃ blockade interrupts this. See slides 16 and 20."
+  },
+  {
+    "round": 1,
+    "drug": "Aprepitant",
+    "answer": "Helps prevent acute and delayed chemotherapy-induced vomiting",
+    "options": [
+      "Helps prevent acute and delayed chemotherapy-induced vomiting",
+      "Treats constipation through osmotic action",
+      "Reduces motion sickness by muscarinic blockade",
+      "Treats diarrhoea by adsorbing luminal contents"
+    ],
+    "explanation": "Aprepitant complements 5-HT₃ antagonists in chemotherapy antiemetic regimens. See slides 21 and 24."
+  },
+  {
+    "round": 1,
+    "drug": "Hyoscine",
+    "answer": "Prevents motion-related nausea and vomiting",
+    "options": [
+      "Prevents motion-related nausea and vomiting",
+      "Reduces delayed chemotherapy vomiting through NK₁ blockade",
+      "Increases intestinal chloride secretion",
+      "Replaces lost fluid and electrolytes"
+    ],
+    "explanation": "Vestibular muscarinic blockade suppresses motion-related emetic signals. See slide 24."
+  },
+  {
+    "round": 1,
+    "drug": "Lactulose",
+    "answer": "Retains water in the bowel and softens stool",
+    "options": [
+      "Retains water in the bowel and softens stool",
+      "Reduces vomiting through serotonin blockade",
+      "Reduces intestinal motility to firm stool",
+      "Blocks substance P signalling"
+    ],
+    "explanation": "Osmotically retained water softens stool and promotes bowel movement. See slides 31–34."
+  },
+  {
+    "round": 1,
+    "drug": "Senna",
+    "answer": "Increases colonic motility to relieve constipation",
+    "options": [
+      "Increases colonic motility to relieve constipation",
+      "Decreases colonic motility to reduce diarrhoea",
+      "Prevents chemotherapy-induced vomiting",
+      "Replaces sodium and glucose lost in diarrhoea"
+    ],
+    "explanation": "Stimulant laxatives increase propulsive activity and secretion. See slides 31–34."
+  },
+  {
+    "round": 1,
+    "drug": "Loperamide",
+    "answer": "Slows intestinal transit and promotes firmer stool",
+    "options": [
+      "Slows intestinal transit and promotes firmer stool",
+      "Stimulates colonic motility to relieve constipation",
+      "Blocks serotonin-mediated vomiting",
+      "Directly replaces lost electrolytes"
+    ],
+    "explanation": "Slower transit allows more time for water absorption. See slide 38."
+  },
+  {
+    "round": 1,
+    "drug": "Bismuth subsalicylate",
+    "answer": "Reduces intestinal secretion and irritation in diarrhoea",
+    "options": [
+      "Reduces intestinal secretion and irritation in diarrhoea",
+      "Increases colonic motility in constipation",
+      "Prevents vestibular-related vomiting",
+      "Restores hydration via sodium–glucose cotransport"
+    ],
+    "explanation": "Its mucosal and antisecretory effects can reduce diarrhoeal symptoms. See slide 40."
+  },
+  {
+    "round": 1,
+    "drug": "Oral rehydration solution (ORS)",
+    "answer": "Replaces lost fluid and electrolytes even if diarrhoea persists",
+    "options": [
+      "Replaces lost fluid and electrolytes even if diarrhoea persists",
+      "Stops diarrhoea directly by inhibiting peristalsis",
+      "Blocks dopamine-mediated vomiting",
+      "Stimulates intestinal motility to relieve constipation"
+    ],
+    "explanation": "ORS supports rehydration rather than directly suppressing intestinal motility. See slide 42 and DSL task 4.3."
+  },
+  {
+    "round": 2,
+    "drug": "Metoclopramide",
+    "answer": "Extrapyramidal effects, including orofacial dystonia",
+    "options": [
+      "Extrapyramidal effects, including orofacial dystonia",
+      "Black tongue",
+      "Gallstone formation",
+      "Bloating from bacterial fermentation"
+    ],
+    "explanation": "Central dopamine blockade can disturb motor control. Involuntary jaw or tongue movements require prompt assessment. See DSL case 1."
+  },
+  {
+    "round": 2,
+    "drug": "Ondansetron",
+    "answer": "QT prolongation",
+    "options": [
+      "QT prolongation",
+      "Black tongue",
+      "Orofacial dystonia as its characteristic effect",
+      "Hypermagnesaemia"
+    ],
+    "explanation": "QT prolongation can predispose susceptible patients to arrhythmias; consider concomitant QT-prolonging drugs. See slide 27."
+  },
+  {
+    "round": 2,
+    "drug": "Aprepitant",
+    "answer": "CYP3A4-mediated drug interactions",
+    "options": [
+      "CYP3A4-mediated drug interactions",
+      "Black tongue",
+      "Aspiration of mineral oil",
+      "Hypermagnesaemia"
+    ],
+    "explanation": "Aprepitant can alter CYP3A4-mediated drug metabolism, so medication history matters. See slide 45."
+  },
+  {
+    "round": 2,
+    "drug": "Hyoscine",
+    "answer": "Xerostomia",
+    "options": [
+      "Xerostomia",
+      "Black tongue",
+      "Gallstones",
+      "Hypokalaemia from laxative overuse"
+    ],
+    "explanation": "Muscarinic blockade decreases salivary secretion; persistent dry mouth increases oral health risks. See DSL case 2."
+  },
+  {
+    "round": 2,
+    "drug": "Lactulose",
+    "answer": "Bloating from bacterial fermentation",
+    "options": [
+      "Bloating from bacterial fermentation",
+      "Orofacial dystonia",
+      "Black tongue",
+      "Antimuscarinic dry mouth"
+    ],
+    "explanation": "Colonic fermentation generates gas; excessive laxative effect can also cause fluid and electrolyte loss. See DSL task 3.3 and slides 33–35."
+  },
+  {
+    "round": 2,
+    "drug": "Senna",
+    "answer": "Hypokalaemia with excessive use",
+    "options": [
+      "Hypokalaemia with excessive use",
+      "Black tongue",
+      "Extrapyramidal effects",
+      "QT prolongation through direct 5-HT₃ blockade"
+    ],
+    "explanation": "Excessive laxation can cause intestinal potassium loss. See slide 35 and DSL task 3.3."
+  },
+  {
+    "round": 2,
+    "drug": "Loperamide",
+    "answer": "Constipation due to reduced intestinal motility",
+    "options": [
+      "Constipation due to reduced intestinal motility",
+      "Black tongue",
+      "Antimuscarinic dry mouth",
+      "Orofacial dystonia"
+    ],
+    "explanation": "The same motility-reducing action that treats diarrhoea can cause constipation. See slides 43–44."
+  },
+  {
+    "round": 2,
+    "drug": "Bismuth subsalicylate",
+    "answer": "Potential increased bleeding risk with ibuprofen",
+    "options": [
+      "Potential increased bleeding risk with ibuprofen",
+      "Orofacial dystonia",
+      "Hypokalaemia from stimulant laxation",
+      "Gallstones from reduced gallbladder contraction"
+    ],
+    "explanation": "The salicylate component can add to NSAID-related bleeding risk. Black tongue is another recognised effect. See DSL case 4 and slide 45."
+  },
+  {
+    "round": 2,
+    "drug": "Oral rehydration solution (ORS)",
+    "answer": "Do not confuse rehydration with stopping diarrhoea; ongoing losses still matter",
+    "options": [
+      "Do not confuse rehydration with stopping diarrhoea; ongoing losses still matter",
+      "Characteristic black tongue from bismuth",
+      "Characteristic central D₂ blockade and dystonia",
+      "Characteristic H₁ blockade and sedation"
+    ],
+    "explanation": "ORS does not directly stop diarrhoea. Continued fluid loss requires attention. This is a safety consideration, not a drug adverse effect. See DSL task 4.3."
+  }
+]

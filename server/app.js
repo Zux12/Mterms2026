@@ -28,6 +28,7 @@ const birtMembershipRouter = require('./birt/membership');
 const birtExpertsAdminRouter = require('./birt/experts-admin');
 const birtNewsletterTestRouter = require('./birt/newsletter-test');
 const birtNewsletterSubscriptionsRouter = require('./birt/newsletter-subscriptions');
+const pharmaQuest = require('./birt/pharmaquest/routes');
 const birtNewsletterScheduler = require('./birt/newsletter-scheduler');
 
 const {
@@ -145,6 +146,7 @@ app.use(
 );
 app.use('/api/presenter-feedback', presenterFeedbackRouter);
 app.use('/api/mterms-moments', mtermsMomentsRouter);
+app.use('/api/birt/pharmaquest', pharmaQuest.router);
 app.use('/api/birt/experts', birtExpertsRouter);
 app.use('/api/birt/membership', birtMembershipRouter);
 app.use('/api/birt/admin', birtExpertsAdminRouter);
@@ -176,6 +178,7 @@ mongoose.connect(
           `Server listening on :${PORT}`
         );
         birtNewsletterScheduler.start();
+        pharmaQuest.start();
 
       }
     );
