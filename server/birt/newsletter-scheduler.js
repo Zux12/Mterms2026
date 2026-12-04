@@ -51,6 +51,13 @@ async function contacts(audience){
  }
  return result;
 }
+async function recipientsForEdition(week) {
+ // The 7 December issue is a direct mailing to the two original recipients.
+ if (week === '2026-12-07') return INITIAL;
+ const audience = await audienceId();
+ await seed(audience);
+ return contacts(audience);
+}
 async function sendEdition(week){
  const response=await fetch(SOURCE,{signal:AbortSignal.timeout(20000)});
  if(!response.ok)throw Error('Digest source HTTP '+response.status);
@@ -58,9 +65,7 @@ async function sendEdition(week){
  if(html.length<2500||html.length>350000||!html.includes('BIRT Lab Research Digest'))throw Error('Invalid digest HTML');
  const issue=(html.match(/<title>[^<]*?(\d{4}-\d{2}-\d{2})<\/title>/i)||[])[1];
  if(issue!==week)throw Error('Published issue '+(issue||'unknown')+' does not match this week '+week);
- const audience=await audienceId();
- await seed(audience);
- const recipients=await contacts(audience);
+ const recipients=await recipientsForEdition(week);
  if(!recipients.length)throw Error('No subscribed recipients');
  let accepted=0,failed=0;
  for(const email of recipients){
