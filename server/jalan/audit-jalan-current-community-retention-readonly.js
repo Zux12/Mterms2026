@@ -21,13 +21,22 @@ function mongoEndpoint(uri){
   // resolve another seedlist, and a SOCKS proxy can redirect the connection.
   // This metadata audit accepts only direct connections / standard SRV discovery.
   // Inspect both URIs, case-insensitively, including encoded and duplicate keys.
-  let serviceCount=0;
+  let serviceCount=0,tlsCount=0;
+  const validationOptions=new Set(['tlsinsecure','tlsallowinvalidcertificates','tlsallowinvalidhostnames']);
   for(const [name,value] of u.searchParams){
    const key=name.toLowerCase();
    if(key.startsWith('proxy'))throw Error('unsupported-mongodb-proxy');
+   // This privileged metadata read must use authenticated TLS, even when
+   // operator configuration accidentally requests insecure transport.
+   if((key==='tls'||key==='ssl') && (++tlsCount!==1 || value!=='true'))
+    throw Error('unsupported-mongodb-tls');
+   if(validationOptions.has(key) && value!=='false')
+    throw Error('unsupported-mongodb-tls-validation');
    if(key==='srvservicename' && (++serviceCount!==1 || u.protocol!=='mongodb+srv:' || value!=='mongodb'))
     throw Error('unsupported-mongodb-srv-service');
   }
+  // SRV enables TLS by default; ordinary mongodb URIs must explicitly opt in.
+  if(u.protocol==='mongodb:' && tlsCount!==1)throw Error('mongodb-tls-required');
   // Host/seed set and scheme; credentials and default DB may legitimately differ.
   return u.protocol+'//'+u.host.toLowerCase();
  }catch{throw Error('invalid-mongodb-endpoint');}
@@ -69,7 +78,7 @@ function evaluate(indexes){
 async function audit({uri=process.env.JALAN_READONLY_MONGODB_URI,
  expectedAppId=process.env.JALAN_EXPECTED_ORIGINAL_APP_ID,
  key=process.env.HEROKU_API_KEY,fetcher=fetch,
- connect=u=>new MongoClient(u,{serverSelectionTimeoutMS:15000,
+ connect=u=>new MongoClient(u,{tls:true,serverSelectionTimeoutMS:15000,
   readPreference:'secondaryPreferred'}),log=console.log}={}){
  if(!isIsolatedReadOnlyUri(uri))throw Error('isolated-readonly-credential-required');
  // Refuse a guessed Atlas project or an unpinned mutable original app name.

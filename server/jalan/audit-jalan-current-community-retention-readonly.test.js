@@ -165,3 +165,29 @@ test('rejects alternate SRV service and proxy options on either URI before Mongo
   }
  }
 });
+
+
+test('requires authenticated TLS for both original and read-only endpoint before Mongo access',async()=>{
+ const options=['tls=false','SSL=false','%74ls=false','tls=true&ssl=false',
+  'tls=true&TLS=true','tlsInsecure=true','TLSALLOWINVALIDCERTIFICATES=true',
+  'tlsAllowInvalidHostnames=true','tlsAllowInvalidHostnames=false&TLSAllowInvalidHostnames=true'];
+ assert.equal(mongoEndpoint(URI+'?tls=true'),mongoEndpoint(URI));
+ assert.equal(mongoEndpoint(URI+'?ssl=true'),mongoEndpoint(URI));
+ assert.equal(mongoEndpoint(URI+'?tlsInsecure=false'),mongoEndpoint(URI));
+ const direct='mongodb://jalan_readonly:fake@local.invalid/jalan_navigation';
+ assert.throws(()=>mongoEndpoint(direct),/invalid-mongodb-endpoint/);
+ assert.equal(mongoEndpoint(direct+'?tls=true'),'mongodb://local.invalid');
+ for(const option of options){
+  for(const which of ['readonly','deployed']){
+   const m=mockMongo(),{fetcher}=appFetch({database:'mongodb+srv://owner:secret@local.invalid/other'+(which==='deployed'?'?'+option:'')});
+   await assert.rejects(audit({...params(fetcher,m.client),uri:URI+(which==='readonly'?'?'+option:'')}),/invalid-mongodb-endpoint/);
+   assert.deepEqual(m.calls,[]);
+  }
+ }
+ // Both standard URIs match by hostname but neither may silently use cleartext.
+ for(const which of ['readonly','deployed']){
+  const m=mockMongo(),{fetcher}=appFetch({database:'mongodb://owner:secret@local.invalid/other'+(which==='deployed'?'':'?tls=true')});
+  await assert.rejects(audit({...params(fetcher,m.client),uri:direct+(which==='readonly'?'':'?tls=true')}),/invalid-mongodb-endpoint/);
+  assert.deepEqual(m.calls,[]);
+ }
+});
