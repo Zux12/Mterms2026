@@ -1,0 +1,562 @@
+[
+  {
+    "round": 0,
+    "drug": "Doxycycline",
+    "answer": "30S subunit at the aminoacyl-tRNA entry site",
+    "options": [
+      "30S subunit at the aminoacyl-tRNA entry site",
+      "DNA gyrase",
+      "Bacterial RNA polymerase",
+      "Dihydrofolate reductase"
+    ],
+    "explanation": "Doxycycline prevents an incoming charged tRNA from binding at the A site.",
+    "prompt": "Identify the bacterial target.",
+    "level": "Easy"
+  },
+  {
+    "round": 0,
+    "drug": "Gentamicin",
+    "answer": "30S decoding centre",
+    "options": [
+      "30S decoding centre",
+      "Bacterial RNA polymerase",
+      "Dihydrofolate reductase",
+      "The bacterial folate synthesis enzyme dihydropteroate synthase"
+    ],
+    "explanation": "Gentamicin disrupts decoding, so the ribosome can accept an incorrect tRNA.",
+    "prompt": "Identify the bacterial target.",
+    "level": "Easy"
+  },
+  {
+    "round": 0,
+    "drug": "Azithromycin",
+    "answer": "50S subunit near the peptide exit tunnel",
+    "options": [
+      "50S subunit near the peptide exit tunnel",
+      "Dihydrofolate reductase",
+      "The bacterial folate synthesis enzyme dihydropteroate synthase",
+      "The cell membrane of susceptible Gram-positive bacteria"
+    ],
+    "explanation": "Azithromycin binds 23S rRNA and interrupts elongation of the nascent peptide.",
+    "prompt": "Identify the bacterial target.",
+    "level": "Easy"
+  },
+  {
+    "round": 0,
+    "drug": "Chloramphenicol",
+    "answer": "Peptidyl transferase centre on the 50S subunit",
+    "options": [
+      "Peptidyl transferase centre on the 50S subunit",
+      "The cell membrane of susceptible Gram-positive bacteria",
+      "DNA gyrase",
+      "Bacterial RNA polymerase"
+    ],
+    "explanation": "Chloramphenicol interferes with the formation of peptide bonds.",
+    "prompt": "Identify the bacterial target.",
+    "level": "Easy"
+  },
+  {
+    "round": 0,
+    "drug": "Linezolid",
+    "answer": "50S subunit during assembly of the initiation complex",
+    "options": [
+      "50S subunit during assembly of the initiation complex",
+      "DNA gyrase",
+      "Bacterial RNA polymerase",
+      "Dihydrofolate reductase"
+    ],
+    "explanation": "Linezolid prevents formation of a functional 70S initiation complex.",
+    "prompt": "Identify the bacterial target.",
+    "level": "Easy"
+  },
+  {
+    "round": 0,
+    "drug": "Amoxicillin",
+    "answer": "Penicillin-binding proteins",
+    "options": [
+      "Penicillin-binding proteins",
+      "Bacterial RNA polymerase",
+      "Dihydrofolate reductase",
+      "The bacterial folate synthesis enzyme dihydropteroate synthase"
+    ],
+    "explanation": "Amoxicillin binds enzymes that cross-link adjacent peptidoglycan strands.",
+    "prompt": "Identify the bacterial target.",
+    "level": "Easy"
+  },
+  {
+    "round": 0,
+    "drug": "Vancomycin",
+    "answer": "D-Ala–D-Ala on the wall precursor",
+    "options": [
+      "D-Ala–D-Ala on the wall precursor",
+      "The bacterial folate synthesis enzyme dihydropteroate synthase",
+      "The cell membrane of susceptible Gram-positive bacteria",
+      "DNA gyrase"
+    ],
+    "explanation": "Vancomycin binds the peptide terminus and obstructs cell wall assembly.",
+    "prompt": "Identify the bacterial target.",
+    "level": "Easy"
+  },
+  {
+    "round": 1,
+    "drug": "Doxycycline",
+    "answer": "Bacterial protein synthesis slows when the next amino acid cannot enter",
+    "options": [
+      "Bacterial protein synthesis slows when the next amino acid cannot enter",
+      "DNA replication stalls when gyrase cannot relieve torsional stress",
+      "RNA transcription stops when RNA polymerase is inhibited",
+      "Folate synthesis falls through competitive inhibition of dihydropteroate synthase"
+    ],
+    "explanation": "Blocking the charged tRNA prevents the ribosome from adding its amino acid to the growing chain.",
+    "prompt": "Select the effect that follows from this drug’s action.",
+    "level": "Easy"
+  },
+  {
+    "round": 1,
+    "drug": "Gentamicin",
+    "answer": "Incorrect amino acids enter bacterial proteins",
+    "options": [
+      "Incorrect amino acids enter bacterial proteins",
+      "RNA transcription stops when RNA polymerase is inhibited",
+      "Folate synthesis falls through competitive inhibition of dihydropteroate synthase",
+      "The cell membrane rapidly depolarises through calcium-dependent insertion"
+    ],
+    "explanation": "Misreading mRNA produces faulty proteins and contributes to bacterial killing.",
+    "prompt": "Select the effect that follows from this drug’s action.",
+    "level": "Easy"
+  },
+  {
+    "round": 1,
+    "drug": "Clindamycin",
+    "answer": "Protein production falls in susceptible anaerobes",
+    "options": [
+      "Protein production falls in susceptible anaerobes",
+      "The cell membrane rapidly depolarises through calcium-dependent insertion",
+      "DNA replication stalls when gyrase cannot relieve torsional stress",
+      "RNA transcription stops when RNA polymerase is inhibited"
+    ],
+    "explanation": "Clindamycin inhibits translation in susceptible organisms, including some oral anaerobes.",
+    "prompt": "Select the effect that follows from this drug’s action.",
+    "level": "Easy"
+  },
+  {
+    "round": 1,
+    "drug": "Linezolid",
+    "answer": "Translation stops before the first elongation cycle",
+    "options": [
+      "Translation stops before the first elongation cycle",
+      "RNA transcription stops when RNA polymerase is inhibited",
+      "Folate synthesis falls through competitive inhibition of dihydropteroate synthase",
+      "The cell membrane rapidly depolarises through calcium-dependent insertion"
+    ],
+    "explanation": "An incomplete initiation complex cannot begin productive elongation.",
+    "prompt": "Select the effect that follows from this drug’s action.",
+    "level": "Easy"
+  },
+  {
+    "round": 1,
+    "drug": "Amoxicillin",
+    "answer": "New wall material has fewer peptide cross-links",
+    "options": [
+      "New wall material has fewer peptide cross-links",
+      "Folate synthesis falls through competitive inhibition of dihydropteroate synthase",
+      "The cell membrane rapidly depolarises through calcium-dependent insertion",
+      "DNA replication stalls when gyrase cannot relieve torsional stress"
+    ],
+    "explanation": "In a susceptible growing bacterium, reduced cross-linking weakens the wall.",
+    "prompt": "Select the effect that follows from this drug’s action.",
+    "level": "Easy"
+  },
+  {
+    "round": 1,
+    "drug": "Vancomycin",
+    "answer": "Oral treatment can deliver active drug to the colon for C. difficile infection",
+    "options": [
+      "Oral treatment can deliver active drug to the colon for C. difficile infection",
+      "DNA replication stalls when gyrase cannot relieve torsional stress",
+      "RNA transcription stops when RNA polymerase is inhibited",
+      "Folate synthesis falls through competitive inhibition of dihydropteroate synthase"
+    ],
+    "explanation": "Poor absorption keeps oral vancomycin in the gut. Systemic infections require systemic exposure.",
+    "prompt": "Select the effect that follows from this drug’s action.",
+    "level": "Easy"
+  },
+  {
+    "round": 2,
+    "drug": "Doxycycline",
+    "answer": "Iron taken at the same time can reduce oral absorption",
+    "options": [
+      "Iron taken at the same time can reduce oral absorption",
+      "Tendon rupture is a characteristic class warning",
+      "Orange discolouration of tears is expected",
+      "Optic neuritis with red–green colour impairment is characteristic"
+    ],
+    "explanation": "Iron forms a complex with doxycycline in the gut, leaving less free drug for absorption.",
+    "prompt": "Identify the relevant adverse effect or safety consideration.",
+    "level": "Easy"
+  },
+  {
+    "round": 2,
+    "drug": "Gentamicin",
+    "answer": "Rising creatinine and tinnitus warrant a prompt review",
+    "options": [
+      "Rising creatinine and tinnitus warrant a prompt review",
+      "Orange discolouration of tears is expected",
+      "Optic neuritis with red–green colour impairment is characteristic",
+      "Long-term exposure characteristically causes pulmonary fibrosis"
+    ],
+    "explanation": "Reduced renal clearance can increase gentamicin exposure. Tinnitus may indicate ototoxicity.",
+    "prompt": "Identify the relevant adverse effect or safety consideration.",
+    "level": "Easy"
+  },
+  {
+    "round": 2,
+    "drug": "Azithromycin",
+    "answer": "A prolonged QT interval increases concern about arrhythmia",
+    "options": [
+      "A prolonged QT interval increases concern about arrhythmia",
+      "Optic neuritis with red–green colour impairment is characteristic",
+      "Long-term exposure characteristically causes pulmonary fibrosis",
+      "Tendon rupture is a characteristic class warning"
+    ],
+    "explanation": "Azithromycin can prolong cardiac repolarisation. Review other QT-prolonging medicines and electrolyte abnormalities.",
+    "prompt": "Identify the relevant adverse effect or safety consideration.",
+    "level": "Easy"
+  },
+  {
+    "round": 2,
+    "drug": "Clindamycin",
+    "answer": "Frequent watery diarrhoea after treatment warrants assessment for C. difficile",
+    "options": [
+      "Frequent watery diarrhoea after treatment warrants assessment for C. difficile",
+      "Long-term exposure characteristically causes pulmonary fibrosis",
+      "Tendon rupture is a characteristic class warning",
+      "Orange discolouration of tears is expected"
+    ],
+    "explanation": "Disruption of the normal bowel flora can allow toxigenic C. difficile to cause colitis.",
+    "prompt": "Identify the relevant adverse effect or safety consideration.",
+    "level": "Easy"
+  },
+  {
+    "round": 2,
+    "drug": "Chloramphenicol",
+    "answer": "Bone marrow toxicity can include rare aplastic anaemia",
+    "options": [
+      "Bone marrow toxicity can include rare aplastic anaemia",
+      "Tendon rupture is a characteristic class warning",
+      "Orange discolouration of tears is expected",
+      "Optic neuritis with red–green colour impairment is characteristic"
+    ],
+    "explanation": "Chloramphenicol can cause reversible dose-related marrow suppression and, rarely, idiosyncratic aplastic anaemia.",
+    "prompt": "Identify the relevant adverse effect or safety consideration.",
+    "level": "Easy"
+  },
+  {
+    "round": 2,
+    "drug": "Ceftriaxone",
+    "answer": "Calcium salts can precipitate in the gallbladder",
+    "options": [
+      "Calcium salts can precipitate in the gallbladder",
+      "Long-term exposure characteristically causes pulmonary fibrosis",
+      "Tendon rupture is a characteristic class warning",
+      "Orange discolouration of tears is expected"
+    ],
+    "explanation": "Ceftriaxone can cause biliary sludge that may resemble gallstones on ultrasound.",
+    "prompt": "Identify the relevant adverse effect or safety consideration.",
+    "level": "Easy"
+  },
+  {
+    "round": 2,
+    "drug": "Vancomycin",
+    "answer": "Rapid IV infusion can provoke flushing and itching",
+    "options": [
+      "Rapid IV infusion can provoke flushing and itching",
+      "Tendon rupture is a characteristic class warning",
+      "Orange discolouration of tears is expected",
+      "Optic neuritis with red–green colour impairment is characteristic"
+    ],
+    "explanation": "A rate-related vancomycin infusion reaction can cause flushing of the face and upper body.",
+    "prompt": "Identify the relevant adverse effect or safety consideration.",
+    "level": "Easy"
+  },
+  {
+    "round": 0,
+    "drug": "Translation error",
+    "prompt": "A ribosome accepts a tRNA carrying the wrong amino acid. Identify the most likely drug.",
+    "answer": "Gentamicin",
+    "options": [
+      "Gentamicin",
+      "Doxycycline",
+      "Linezolid",
+      "Vancomycin"
+    ],
+    "explanation": "Gentamicin disrupts decoding at the 30S subunit. Doxycycline blocks incoming charged tRNA.",
+    "level": "Moderate"
+  },
+  {
+    "round": 0,
+    "drug": "Failure to initiate",
+    "prompt": "Both subunits are available, but the cell cannot form a functional 70S initiation complex. Identify the inhibitor.",
+    "answer": "Linezolid",
+    "options": [
+      "Linezolid",
+      "Azithromycin",
+      "Amoxicillin",
+      "Gentamicin"
+    ],
+    "explanation": "Linezolid acts at the 50S subunit during initiation, before the peptide begins to grow.",
+    "level": "Moderate"
+  },
+  {
+    "round": 0,
+    "drug": "An empty A site",
+    "prompt": "A charged tRNA recognises its codon but cannot enter the ribosomal A site. Select the best explanation.",
+    "answer": "Doxycycline blocks tRNA entry at 30S",
+    "options": [
+      "Doxycycline blocks tRNA entry at 30S",
+      "Gentamicin disrupts proofreading",
+      "Linezolid blocks initiation",
+      "Vancomycin binds a wall precursor"
+    ],
+    "explanation": "The clue is failure of entry during elongation. Misreading would allow an incorrect tRNA to enter.",
+    "level": "Moderate"
+  },
+  {
+    "round": 0,
+    "drug": "Two wall inhibitors",
+    "prompt": "Drug X binds a wall-building enzyme. Drug Y binds the terminal peptide on its substrate. Identify X and Y in order.",
+    "answer": "Amoxicillin then vancomycin",
+    "options": [
+      "Amoxicillin then vancomycin",
+      "Vancomycin then amoxicillin",
+      "Amoxicillin then ceftriaxone",
+      "Ceftriaxone then amoxicillin"
+    ],
+    "explanation": "Beta-lactams bind penicillin-binding proteins. Vancomycin recognises D-Ala–D-Ala on the precursor.",
+    "level": "Moderate"
+  },
+  {
+    "round": 0,
+    "drug": "An absent target",
+    "prompt": "A patient has a Mycoplasma infection. Predict why amoxicillin lacks activity.",
+    "answer": "The organism lacks a peptidoglycan cell wall",
+    "options": [
+      "The organism lacks a peptidoglycan cell wall",
+      "Its ribosome has no A site",
+      "Its cell wall always contains excess D-Ala–D-Ala",
+      "Its ribosomes have only a 50S subunit"
+    ],
+    "explanation": "Without peptidoglycan, the cross-linking reaction targeted by amoxicillin is absent.",
+    "level": "Moderate"
+  },
+  {
+    "round": 0,
+    "drug": "A stalled peptide",
+    "prompt": "The ribosome has initiated translation and positioned both tRNAs. A drug now inhibits peptide bond formation. Identify the most characteristic pairing.",
+    "answer": "Chloramphenicol and the 50S peptidyl transferase centre",
+    "options": [
+      "Chloramphenicol and the 50S peptidyl transferase centre",
+      "Linezolid and initiation complex assembly",
+      "Doxycycline and charged tRNA entry",
+      "Gentamicin and decoding accuracy"
+    ],
+    "explanation": "The stage described is peptide bond formation after tRNA positioning.",
+    "level": "Moderate"
+  },
+  {
+    "round": 0,
+    "drug": "A barrier to entry",
+    "prompt": "A Gram-negative outer membrane keeps vancomycin away from the underlying wall. Explain the loss of activity.",
+    "answer": "The drug cannot reach its binding site",
+    "options": [
+      "The drug cannot reach its binding site",
+      "The drug binds penicillin-binding proteins more strongly",
+      "The cell uses a human ribosome",
+      "All peptidoglycan has disappeared"
+    ],
+    "explanation": "An outer membrane can exclude a large molecule even when the underlying binding site exists.",
+    "level": "Moderate"
+  },
+  {
+    "round": 1,
+    "drug": "Gut or bloodstream?",
+    "prompt": "Oral vancomycin reaches the colon but little enters the blood. Predict the consequence for a bloodstream infection.",
+    "answer": "Oral treatment cannot reliably provide systemic exposure",
+    "options": [
+      "Oral treatment cannot reliably provide systemic exposure",
+      "Oral treatment gives the same blood level as IV treatment",
+      "High stool concentrations guarantee high blood concentrations",
+      "A longer interval increases oral absorption"
+    ],
+    "explanation": "Systemic treatment requires drug at the infection site. Oral vancomycin largely remains in the gut.",
+    "level": "Moderate"
+  },
+  {
+    "round": 1,
+    "drug": "Root of the infection",
+    "prompt": "An immunocompetent adult has a superficial localised dental abscess, no systemic signs and access to drainage. Select the priority.",
+    "answer": "Drain the abscess and address the dental source",
+    "options": [
+      "Drain the abscess and address the dental source",
+      "Use an antibiotic alone until the swelling resolves",
+      "Start IV vancomycin before dental assessment",
+      "Delay drainage until a culture identifies an organism"
+    ],
+    "explanation": "Malaysian NAG A8 prioritises dental source control. Systemic antibiotics are generally unnecessary in this scenario.",
+    "level": "Moderate"
+  },
+  {
+    "round": 1,
+    "drug": "Spreading infection",
+    "prompt": "A patient with a dental infection now has spreading facial cellulitis and fever. Select the appropriate change in management.",
+    "answer": "Assess severity urgently and combine indicated systemic treatment with source control",
+    "options": [
+      "Assess severity urgently and combine indicated systemic treatment with source control",
+      "Continue observation until the swelling becomes localised",
+      "Use an antibiotic as a permanent substitute for dental treatment",
+      "Choose treatment solely from the pain score"
+    ],
+    "explanation": "Spread and systemic features change the urgency and the need for systemic therapy. Address the dental source as well.",
+    "level": "Moderate"
+  },
+  {
+    "round": 1,
+    "drug": "An enzyme-sensitive drug",
+    "prompt": "A laboratory report says clavulanate inhibits the beta-lactamase that destroys amoxicillin. Explain the benefit of the combination.",
+    "answer": "More active amoxicillin reaches its target",
+    "options": [
+      "More active amoxicillin reaches its target",
+      "Clavulanate changes the bacterial 30S subunit",
+      "Amoxicillin gains a new binding site on DNA",
+      "Clavulanate removes the need for amoxicillin"
+    ],
+    "explanation": "By inhibiting the relevant enzyme, clavulanate protects amoxicillin from hydrolysis.",
+    "level": "Moderate"
+  },
+  {
+    "round": 1,
+    "drug": "An altered binding protein",
+    "prompt": "An isolate has a penicillin-binding protein with low affinity for amoxicillin. Predict the effect of adding clavulanate alone on this mechanism.",
+    "answer": "Low target affinity persists",
+    "options": [
+      "Low target affinity persists",
+      "Normal binding returns because clavulanate repairs the protein",
+      "Clavulanate replaces the target with D-Ala–D-Ala",
+      "Amoxicillin switches to a ribosomal target"
+    ],
+    "explanation": "Inhibiting beta-lactamase cannot restore affinity at an altered binding protein.",
+    "level": "Moderate"
+  },
+  {
+    "round": 1,
+    "drug": "Comparing exposure",
+    "prompt": "Two beta-lactam regimens give the same peak level. Regimen A keeps free drug above the MIC for longer. Identify the feature that generally favours A.",
+    "answer": "More time above the organism’s MIC",
+    "options": [
+      "More time above the organism’s MIC",
+      "A higher peak despite identical measured peaks",
+      "A longer time below the organism’s MIC",
+      "Greater irreversible inhibition of the ribosome"
+    ],
+    "explanation": "For beta-lactams, the fraction of the interval with free drug above the minimum inhibitory concentration helps predict activity.",
+    "level": "Moderate"
+  },
+  {
+    "round": 2,
+    "drug": "A new supplement",
+    "prompt": "A patient takes oral doxycycline and iron together each morning. Explain why drug exposure may fall.",
+    "answer": "Iron binds doxycycline in the gut and reduces absorption",
+    "options": [
+      "Iron binds doxycycline in the gut and reduces absorption",
+      "Iron increases doxycycline clearance by the kidneys",
+      "Iron prevents binding to D-Ala–D-Ala",
+      "Iron accelerates bacterial protein synthesis"
+    ],
+    "explanation": "Chelation reduces the amount available for absorption. Review dose timing using the product instructions.",
+    "level": "Moderate"
+  },
+  {
+    "round": 2,
+    "drug": "A rising trough",
+    "prompt": "During an unchanged IV gentamicin regimen, renal function declines. Predict the next pre-dose concentration.",
+    "answer": "It may rise because less drug clears between doses",
+    "options": [
+      "It may rise because less drug clears between doses",
+      "It falls because gut absorption decreases",
+      "It stays fixed because IV dosing bypasses the gut",
+      "It falls because protein synthesis stops"
+    ],
+    "explanation": "Gentamicin depends on renal clearance. Check levels and review the regimen as renal function changes.",
+    "level": "Moderate"
+  },
+  {
+    "round": 2,
+    "drug": "Watery diarrhoea",
+    "prompt": "Several days after clindamycin, a patient reports frequent watery stools. Identify the complication that needs assessment.",
+    "answer": "C. difficile infection after disruption of bowel flora",
+    "options": [
+      "C. difficile infection after disruption of bowel flora",
+      "Immediate penicillin allergy",
+      "Gentamicin-related ototoxicity",
+      "A rate-related infusion reaction"
+    ],
+    "explanation": "New significant diarrhoea after clindamycin warrants assessment for C. difficile.",
+    "level": "Moderate"
+  },
+  {
+    "round": 2,
+    "drug": "A falling platelet count",
+    "prompt": "A patient taking linezolid develops bruising. Identify the test most directly relevant to the suspected adverse effect.",
+    "answer": "Complete blood count including platelets",
+    "options": [
+      "Complete blood count including platelets",
+      "Pure-tone audiometry",
+      "Serum gentamicin trough",
+      "QT interval on ECG"
+    ],
+    "explanation": "Linezolid can suppress bone marrow. The prescribing information recommends weekly blood counts.",
+    "level": "Moderate"
+  },
+  {
+    "round": 2,
+    "drug": "Medication history",
+    "prompt": "A patient being assessed for linezolid also takes a serotonergic antidepressant. Explain the reason to review the combination.",
+    "answer": "Linezolid can increase the risk of serotonin syndrome",
+    "options": [
+      "Linezolid can increase the risk of serotonin syndrome",
+      "The antidepressant chelates linezolid in the gut",
+      "Linezolid blocks renal filtration of all antidepressants",
+      "Both drugs bind D-Ala–D-Ala"
+    ],
+    "explanation": "Linezolid has monoamine oxidase inhibitory activity. The prescribing team should assess the interaction.",
+    "level": "Moderate"
+  },
+  {
+    "round": 2,
+    "drug": "An allergy history",
+    "prompt": "A dental patient reports hives and wheezing minutes after a previous amoxicillin dose. Interpret this history before prescribing.",
+    "answer": "It suggests immediate hypersensitivity and warrants allergy assessment",
+    "options": [
+      "It suggests immediate hypersensitivity and warrants allergy assessment",
+      "It suggests isolated gastrointestinal intolerance",
+      "It demonstrates dose-related marrow suppression",
+      "It indicates a vancomycin infusion reaction"
+    ],
+    "explanation": "The short interval and combined skin and respiratory symptoms raise concern for immediate hypersensitivity.",
+    "level": "Moderate"
+  },
+  {
+    "round": 2,
+    "drug": "A newborn with toxicity",
+    "prompt": "A newborn exposed to chloramphenicol develops grey discolouration and circulatory collapse. Explain the increased susceptibility.",
+    "answer": "Immature metabolism and elimination allow drug accumulation",
+    "options": [
+      "Immature metabolism and elimination allow drug accumulation",
+      "The newborn has unusually rapid renal clearance",
+      "Iron supplements prevent all oral absorption",
+      "Increased liver conjugation raises active drug concentrations"
+    ],
+    "explanation": "Limited glucuronidation and reduced elimination can increase chloramphenicol exposure and cause grey baby syndrome.",
+    "level": "Moderate"
+  }
+]

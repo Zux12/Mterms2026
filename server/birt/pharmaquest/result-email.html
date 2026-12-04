@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>Your PharmaQuest results | DSL Activity 6</title>
+<title>Your PharmaQuest results | {{title}}</title>
 <style>
 @media only screen and (max-width:520px){
   .outer{padding:10px 6px!important}.pad{padding-left:22px!important;padding-right:22px!important}
@@ -27,7 +27,7 @@
 <td class="channel" align="right" style="font-size:11px;font-weight:bold;letter-spacing:1.15px;color:#46595a">STUDENT LEARNING</td>
 </tr></table></td></tr>
 <tr><td class="pad" style="padding:27px 32px 19px">
-<p style="margin:0 0 7px;color:#0b7771;font-size:11px;font-weight:bold;letter-spacing:1.35px;line-height:1.4">PHARMACOLOGY  ·  DSL ACTIVITY 6</p>
+<p style="margin:0 0 7px;color:#0b7771;font-size:11px;font-weight:bold;letter-spacing:1.35px;line-height:1.4">PHARMACOLOGY  ·  {{heading}}</p>
 <h1 class="headline" style="font-size:37px;line-height:1.1;letter-spacing:-1.5px;margin:0 0 16px;color:#0e1d1f">Your PharmaQuest results</h1>
 <p style="margin:0;color:#33494a;font-size:15px;line-height:1.55">Dear {{name}},</p>
 <p style="margin:5px 0 0;color:#33494a;font-size:15px;line-height:1.55">Thank you for completing PharmaQuest. Your submission is final. Your lecturer can view your result in BIRTLAB.</p>
@@ -36,15 +36,15 @@
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#0b7771" style="background:#0b7771;border-radius:9px;color:#fff">
 <tr><td class="scorepad" style="padding:18px 23px">
 <p style="font-size:11px;font-weight:bold;letter-spacing:1.6px;color:#fff;margin:0 0 6px">OVERALL SCORE</p>
-<p style="font-size:47px;line-height:1.05;font-weight:700;letter-spacing:-1.7px;color:#fff;margin:0">{{score}} <span style="font-size:25px;font-weight:400;letter-spacing:0">/ 27</span></p>
-</td><td class="scorepad" align="right" valign="bottom" style="padding:18px 23px 22px 0;font-size:16px;line-height:1.3;color:#fff;font-weight:bold"><p style="font-size:17px;font-weight:bold;line-height:1.35;margin:0 0 4px;color:white">{{percent}}% correct</p><span style="display:inline-block;padding:4px 9px;background:white;color:{{color}};border-radius:4px;font-size:12px;letter-spacing:1px;font-weight:bold">{{grade}}</span></td></tr><tr><td colspan="2" style="border-top:1px solid #5cc5bf;padding:9px 23px 10px;font-size:13px;line-height:1.4;color:#fff">Pass mark: 50% (14 of 27 correct answers)</td></tr></table>
+<p style="font-size:47px;line-height:1.05;font-weight:700;letter-spacing:-1.7px;color:#fff;margin:0">{{score}} <span style="font-size:25px;font-weight:400;letter-spacing:0">/ {{total}}</span></p>
+</td><td class="scorepad" align="right" valign="bottom" style="padding:18px 23px 22px 0;font-size:16px;line-height:1.3;color:#fff;font-weight:bold"><p style="font-size:17px;font-weight:bold;line-height:1.35;margin:0 0 4px;color:white">{{percent}}% correct</p><span style="display:inline-block;padding:4px 9px;background:white;color:{{color}};border-radius:4px;font-size:12px;letter-spacing:1px;font-weight:bold">{{grade}}</span></td></tr><tr><td colspan="2" style="border-top:1px solid #5cc5bf;padding:9px 23px 10px;font-size:13px;line-height:1.4;color:#fff">Pass mark: 50% ({{minimum}} of {{total}} correct answers)</td></tr></table>
 </td></tr>
 <tr><td class="pad" style="padding:22px 32px 24px">
 <h2 style="font-size:19px;margin:0 0 7px;line-height:1.25;letter-spacing:-.35px">Score by round</h2>
 <table aria-label="Score by round" width="100%" cellspacing="0" cellpadding="0" style="font-size:14px;color:#33494a;border-collapse:collapse">
-<tr><th scope="row" align="left" style="padding:9px 0;border-bottom:1px solid #dfe7e4;font-weight:normal">Target</th><td align="right" style="padding:9px 0;border-bottom:1px solid #dfe7e4;color:#0b7771;font-weight:bold">{{r0}} / 9</td></tr>
-<tr><th scope="row" align="left" style="padding:9px 0;border-bottom:1px solid #dfe7e4;font-weight:normal">Therapeutic effect</th><td align="right" style="padding:9px 0;border-bottom:1px solid #dfe7e4;color:#0b7771;font-weight:bold">{{r1}} / 9</td></tr>
-<tr><th scope="row" align="left" style="padding:9px 0;border-bottom:1px solid #dfe7e4;font-weight:normal">Safety</th><td align="right" style="padding:9px 0;border-bottom:1px solid #dfe7e4;color:#0b7771;font-weight:bold">{{r2}} / 9</td></tr>
+<tr><th scope="row" align="left" style="padding:9px 0;border-bottom:1px solid #dfe7e4;font-weight:normal">Target</th><td align="right" style="padding:9px 0;border-bottom:1px solid #dfe7e4;color:#0b7771;font-weight:bold">{{r0}} / {{size0}}</td></tr>
+<tr><th scope="row" align="left" style="padding:9px 0;border-bottom:1px solid #dfe7e4;font-weight:normal">Therapeutic effect</th><td align="right" style="padding:9px 0;border-bottom:1px solid #dfe7e4;color:#0b7771;font-weight:bold">{{r1}} / {{size1}}</td></tr>
+<tr><th scope="row" align="left" style="padding:9px 0;border-bottom:1px solid #dfe7e4;font-weight:normal">Safety</th><td align="right" style="padding:9px 0;border-bottom:1px solid #dfe7e4;color:#0b7771;font-weight:bold">{{r2}} / {{size2}}</td></tr>
 </table>
 </td></tr>
 <tr><td class="pad" style="padding:0 32px 24px">
