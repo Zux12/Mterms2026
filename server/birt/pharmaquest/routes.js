@@ -28,6 +28,7 @@ function createRoutes(activity) {
     const common = {state:a.state, startedAt:a.startedAt,deadline:a.deadline,serverTime:new Date(), revision:a.revision};
     if (a.state==='active') return {...common,questions:activity.questions(a),answers:a.answers,flags:a.flags};
     return {...common,result:a.result,reason:a.reason,submittedAt:a.submittedAt,questions:activity.review(a),
+      student:{name:a.name,id:a.studentId,email:a.email},
       reflectionPrompts:activity.reflections,reflections:a.reflections};
   }
   function finishFields(a,reason) {
@@ -106,7 +107,7 @@ function createRoutes(activity) {
     const [id,proof]=credentials(req);
     const a=validSecret(id) && /^[A-Za-z0-9_-]{43}$/.test(proof||'') && await db().findOne({_id:id,state:'submitted'});
     if (!a || !equal(email.reviewKey(a),proof)) throw error(404,'This review link is unavailable. Open the link in your results email.');
-    res.json({result:a.result,submittedAt:a.submittedAt,questions:activity.review(a)});
+    res.json({result:a.result,startedAt:a.startedAt,submittedAt:a.submittedAt,questions:activity.review(a)});
   }));
   let busy=false;
   async function tick() {
