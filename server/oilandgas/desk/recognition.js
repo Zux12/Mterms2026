@@ -27,7 +27,7 @@ async function refreshMasterSwitch(){
 $('master-recognition-toggle').onchange=async enabled=>{
  const toggle=$('master-recognition-toggle');
  if(!confirm(enabled?
-  'Enable automatic weekly research recognition? This publishes qualifying winners on schedule but DOES NOT send author congratulations.':
+  'Enable automatic fortnightly research recognition? This publishes qualifying winners on schedule but DOES NOT send author congratulations.':
   'Disable future automatic research recognition cycles? Existing historic records remain.')){
   toggle.checked=!enabled;return;
  }
@@ -78,7 +78,7 @@ async function loadPrivateArchive(){
    const card=node('article','','card');
    card.append(node('small',r.label||r.category),node('h3',r.title),
     node('p',r.byline||'Author byline not recorded','muted'),
-    node('p','Recognition week: '+new Date(r.start).toLocaleDateString('en-MY',
+    node('p','Recognition period starting: '+new Date(r.start).toLocaleDateString('en-MY',
      {day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Kuala_Lumpur'})+
      ' · Status: '+r.status,'muted'),node('p','Paper reference: '+r.reference,'muted'));
    const details=document.createElement('details'),heading=node('summary','View private scorecard');
@@ -269,8 +269,7 @@ $('preview-reviewed').onclick=async()=>{
     node('p',item.candidate?('Reviewed score '+item.candidate.assessment.total+' / 100'):'Awaiting original abstract and source/integrity verification','muted'));
    target.append(article);
   }
-  $('reviewed-note').textContent=result.items.filter(x=>x.candidate).length+
-    ' of 3 categories have source-cleared candidates. Production activation remains locked during testing.';
+  $('reviewed-note').textContent=result.items.some(x=>x.candidate)?'The proposed Editor’s Pick has cleared source review.':'No Editor’s Pick has cleared source review.';
  }catch(err){$('reviewed-note').textContent='Reviewed shortlist unavailable: '+err.message}
 };
 
@@ -315,19 +314,18 @@ async function fridayBriefing(){
  $('friday-msg').textContent='Checking scheduled administrator briefing…';
  try{
   const data=await api('friday-preview');
-  const local=v=>new Date(v).toLocaleString('en-MY',{dateStyle:'full',timeStyle:'short',timeZone:'Asia/Kuala_Lumpur'});
+  const local=v=>v?new Date(v).toLocaleString('en-MY',{dateStyle:'full',timeStyle:'short',timeZone:'Asia/Kuala_Lumpur'}):'Launch date pending';
   $('friday-next').textContent=local(data.nextPublication);
   $('friday-time').textContent=local(data.previewScheduledAt);
   $('friday-mail-status').textContent=(data.adminAlertEnabled&&data.adminRecipientConfigured?'Configured':'Not activated')+
    ' · '+data.emailStatus;
   const cards=$('friday-cards');cards.replaceChildren();
-  for(const cat of [{key:'editors-pick',name:"Editor's Pick"},{key:'industry-impact',name:'Industry Impact'},{key:'emerging-research',name:'Emerging Research'}]){
-   const slot=data.items.find(x=>x.category===cat.key),p=slot?.candidate;
-   const c=node('div','','card');c.append(node('small',cat.name),node('h3',p?.title||'Awaiting Friday selection'),
-    node('p',p?p.byline+' · '+(p.score?.total??'—')+'/100':'Not yet prepared; a vacant category will remain unfilled.','muted'));
-   cards.append(c);
-  }
-  $('friday-msg').textContent=data.status==='not-prepared'?'No Friday selection has been prepared for this upcoming week.':'Briefing state: '+data.status+' · Vacant categories: '+data.missing.length+'.';
+  const candidate=data.items.find(x=>x.category==='editors-pick')?.candidate;
+  const card=node('div','','card');
+  card.append(node('small',"Research Editor’s Pick"),node('h3',candidate?.title||'Awaiting selection'));
+  if(candidate)card.append(node('p',candidate.byline+' · '+(candidate.score?.total??'—')+'/100','muted'));
+  cards.append(card);
+  $('friday-msg').textContent=data.status==='not-prepared'?'No Friday selection has been prepared for this edition.':'Briefing state: '+data.status+' · Vacant categories: '+data.missing.length+'.';
  }catch(e){$('friday-msg').textContent=e.message}
 }
 $('pause-recognition').onclick=async()=>{
@@ -436,7 +434,7 @@ $('override').onsubmit=async e=>{e.preventDefault();try{
  const data=Object.fromEntries(new FormData(e.target).entries());await api('override',data);
  message('Override staged successfully.');await refresh();
 }catch(err){message(err.message)}};
-$('activate').onclick=async()=>{if(!confirm('Publish three recognition records for this week? No emails or certificates will be issued.'))return;
- try{const data=await api('activate',{confirm:'ACTIVATE_NO_EMAIL'});message('Weekly activation result: '+JSON.stringify(data));await refresh()}
+$('activate').onclick=async()=>{if(!confirm('Publish the verified Editor’s Pick for this two-week edition? Eligible authors will receive letter records. Author emails remain off.'))return;
+ try{const data=await api('activate',{confirm:'ACTIVATE_NO_EMAIL'});message('Fortnightly activation result: '+JSON.stringify(data));await refresh()}
  catch(e){message(e.message)}};
 refresh();

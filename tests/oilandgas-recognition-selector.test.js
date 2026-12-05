@@ -14,11 +14,11 @@ test('shortlist requires verified approved integrity reviews',()=>{
  assert.equal(choose(drafts,[],new Date('2026-11-16')).every(x=>!x.candidate),true);
  assert.equal(eligibleReview(drafts[0]),false);
 });
-test('three distinct papers for three categories with unique authors',()=>{
+test('only one of three eligible papers is picked',()=>{
  const records=[p('a','A. Researcher'),p('b','B. Researcher'),p('c','C. Researcher')];
  const results=choose(records,[],new Date('2026-11-16'));
- assert.equal(results.filter(x=>x.candidate).length,3);
- assert.equal(new Set(results.map(x=>x.candidate.reference)).size,3);
+ assert.equal(results.filter(x=>x.candidate).length,1);
+ assert.equal(new Set(results.map(x=>x.candidate.reference)).size,1);
 });
 test('Lifetime paper repeat excluded and 12-week author repeat avoided',()=>{
  const now=new Date('2026-11-16T01:00:00Z');
@@ -73,7 +73,7 @@ test('two records of the same DOI cannot occupy different recognition categories
  const other=p('OG-P-CCCCCCCCCCCCCCCC','C Researcher',{source:'https://doi.org/10.1000/other',publicationId:'id-c'});
  const selected=choose([first,duplicate,other],[],new Date('2026-11-16'));
  const actual=selected.map(x=>x.candidate).filter(Boolean);
- assert.equal(actual.length,2);
+ assert.equal(actual.length,1);
  assert.equal(actual.filter(x=>x.source===same).length,1);
 });
 
@@ -82,9 +82,9 @@ test('admin override can pin a valid paper without bypassing score or DOI unique
  const other=p('OTHER','O Researcher',{source:'https://doi.org/10.1000/other'});
  const alternative=p('ALT','A Researcher',{source:'https://doi.org/10.1000/alt'});
  const rows=choose([pinned,other,alternative],[],new Date('2026-11-16'),{
-  forced:{'industry-impact':'PINNED'}});
- assert.equal(rows[1].candidate.reference,'PINNED');
- assert.equal(rows[1].adminOverrideApplied,true);
+  forced:{'editors-pick':'PINNED'}});
+ assert.equal(rows[0].candidate.reference,'PINNED');
+ assert.equal(rows[0].adminOverrideApplied,true);
  assert.equal(rows.filter(x=>x.candidate?.reference==='PINNED').length,1);
  const rejected=choose([pinned,other,alternative],[],new Date('2026-11-16'),{
   forced:{'editors-pick':'LOW'}});

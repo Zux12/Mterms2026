@@ -1,7 +1,8 @@
 'use strict';
 
 // Deterministic eligibility gate for WRRP-001. Does not attempt to infer scientific merit.
-const categories = ['editors-pick','industry-impact','emerging-research'];
+const categoryLabels=Object.freeze({'editors-pick': "Research Editor's Pick of the Week"});
+const categories=Object.freeze(Object.keys(categoryLabels));
 function normalizedName(value) {
   return String(value || '').normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase();
 }
@@ -32,10 +33,10 @@ function authorTokens(p) {
 function verifiedBylineAuthor(p, name) {
   return authorTokens(p).some(x=>normalizedName(x) === normalizedName(name));
 }
-const THRESHOLD_VERSION = 'directory-thresholds-v2-2026-11-18';
-const MINIMUM_SCORE = Object.freeze({'editors-pick':70,'industry-impact':60,'emerging-research':60});
+const THRESHOLD_VERSION = 'editors-pick-fortnight-v1';
+const MINIMUM_SCORE = Object.freeze({'editors-pick':70});
 function thresholdFor(category) {
   if (!categories.includes(category)) throw new Error('Invalid category');
   return MINIMUM_SCORE[category];
 }
-module.exports = {categories,normalizedName,validHttpsUrl,publicationEligibility,authorTokens,verifiedBylineAuthor,thresholdFor,THRESHOLD_VERSION,MINIMUM_SCORE};
+module.exports = {categories,categoryLabels,normalizedName,validHttpsUrl,publicationEligibility,authorTokens,verifiedBylineAuthor,thresholdFor,THRESHOLD_VERSION,MINIMUM_SCORE};

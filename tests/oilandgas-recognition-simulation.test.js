@@ -41,14 +41,14 @@ test('Friday preview is exactly 72 hours before Monday 09:00 MYT',()=>{
  assert.equal(friday.toISOString(),'2026-11-20T01:00:00.000Z');
  assert.equal(cycleStart-friday,72*3600*1000);
 });
-test('cleared fictional directory records can fill three categories with distinct sources',()=>{
+test('multiple cleared records produce exactly one Editor’s Pick',()=>{
  const papers=[synthetic('OG-P-AAAAAAAAAAAAAAAA','A Researcher','a'),
   synthetic('OG-P-BBBBBBBBBBBBBBBB','B Researcher','b'),
   synthetic('OG-P-CCCCCCCCCCCCCCCC','C Researcher','c')];
  assert.ok(papers.every(x=>x.assessment.total>=70));
  const rows=selector.choose(papers,[],friday);
- assert.equal(rows.filter(x=>x.candidate).length,3);
- assert.equal(new Set(rows.map(x=>x.candidate.source)).size,3);
+ assert.equal(rows.filter(x=>x.candidate).length,1);
+ assert.equal(new Set(rows.map(x=>x.candidate.source)).size,1);
  assert.equal(schedule.mailContents({start:cycleStart,items:rows}).missing,0);
 });
 test('no publication scores high enough means no fake winners',()=>{

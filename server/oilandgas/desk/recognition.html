@@ -1,14 +1,14 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><title>Weekly Recognition | Editor's Desk</title>
+<meta name="robots" content="noindex,nofollow"><title>Research Recognition | Editor's Desk</title>
 <link rel="stylesheet" href="recognition.css?v=20261118-1"></head><body>
 <header><strong>oil &amp; gas<span class="recognition-inline-1">.</span> / Editor's Desk</strong><a href="desk.html">Back to dashboard</a></header>
-<main><small>WRRP-001 / Test workspace</small><h1>Weekly Research Recognition</h1>
-<p>The weekly selection engine, administrator overrides and private historical archive are being tested. This is a separate programme from the existing homepage story selectors.</p>
-<div class="warning"><strong>Author emails are OFF.</strong> The notification service is a placeholder. No congratulatory emails or recognition letters are sent by this control page. The weekly scheduler is disabled by default.</div>
+<main><small>WRRP-001 / Test workspace</small><h1>Research Recognition</h1>
+<p>The fortnightly selection engine, administrator overrides and private historical archive are being tested. This is a separate programme from the existing homepage story selectors.</p>
+<div class="warning"><strong>Author emails are OFF.</strong> The notification service is a placeholder. No congratulatory emails or recognition letters are sent by this control page. The fortnightly scheduler is disabled by default.</div>
 <p id="notice" role="status" class="status">Checking editor session…</p>
 <section class="panel" id="master-activation-panel"><h2>Recognition Programme — Master Activation</h2>
-<p class="muted">This is the master ON/OFF control for automatic Friday preselection and Monday publication. It is locked until deployment tests and all release prerequisites are approved. The switch does <strong>not</strong> enable congratulatory emails to authors.</p>
+<p class="muted">This is the master ON/OFF control for an administrator preview on Friday and publication on alternate Mondays. It is locked until deployment tests and all release prerequisites are approved. The switch does <strong>not</strong> enable congratulatory emails to authors.</p>
 <label class="master-switch"><input type="checkbox" id="master-recognition-toggle" disabled aria-describedby="master-state"> Enable automatic research recognition</label>
 <p id="master-state" role="status" class="muted">Checking deployment safeguards…</p>
 <div id="master-gates" class="muted"></div>
@@ -16,7 +16,7 @@
 </section>
 <section class="panel"><h2>Programme status</h2><div id="status"></div><button id="refresh" class="secondary">Refresh</button> <button id="preview">Preview candidate selections</button><div class="recognition-inline-2"><button type="button" id="pause-recognition" class="recognition-inline-3">Emergency pause</button> <button type="button" id="resume-recognition" class="secondary">Resume programme</button><p id="pause-result" role="status" class="muted"></p></div></section>
 <section class="panel"><h2>Friday administrator briefing — 72 hours before publication</h2>
-<p class="muted">Proposed winners are prepared on Friday at 09:00 MYT for the following Monday at 09:00 MYT. Each category has a named proposed winner or a clear unfilled status. A separate branded HTML administrator email can be enabled with a configured recipient after production tests. Author emails remain OFF.</p>
+<p class="muted">The proposed Editor’s Pick is prepared at 09:00 MYT on the Friday before each publication Monday. One pick is featured for two weeks. A separate branded HTML administrator email can be enabled with a configured recipient after production tests. Author emails remain OFF.</p>
 <p><strong>Next planned publication:</strong> <span id="friday-next">Checking…</span></p>
 <p><strong>Preview preparation:</strong> <span id="friday-time">Checking…</span></p>
 <p><strong>Admin email:</strong> <span id="friday-mail-status">Not configured</span></p>
@@ -125,12 +125,12 @@
 </form><p id="integrity-approval-state" role="status"></p></section>
 <section class="panel"><h2>Administrator override</h2><p class="muted">Stage a replacement paper for one recognition category. Changes are audited and applied at activation; staging itself does not change the website.</p>
 <form id="override">
-<label>Category<select name="category"><option value="editors-pick">Editor's Pick</option><option value="industry-impact">Industry Impact</option><option value="emerging-research">Emerging Research</option></select></label>
+<label>Category<select name="category"><option value="editors-pick">Editor's Pick</option></select></label>
 <label>Content type<select name="kind"><option value="publications">Publication</option><option value="articles">Article</option></select></label>
 <label>Published reference<input name="reference" required placeholder="OG-P-0123456789ABCDEF" pattern="OG-[AP]-[A-F0-9]{16}"></label>
 <label>Reason<textarea name="reason" required minlength="5" maxlength="500"></textarea></label>
 <button>Stage override</button></form><div id="overrides"></div></section>
-<section class="panel"><h2>Controlled activation</h2><p>Only activate a weekly selection after checking the candidate publications and their authors. Activation publishes recognition data to its own public endpoint and archive, but <strong>does not send emails</strong>.</p>
+<section class="panel"><h2>Controlled activation</h2><p>Only activate a fortnightly selection after checking the candidate publications and their authors. Activation publishes recognition data to its own public endpoint and archive, but <strong>does not send emails</strong>.</p>
 <button id="activate" class="secondary" disabled>Activation locked pending tests</button></section>
 <section class="panel"><h2>Withdraw invalid recognition</h2><p class="muted">A withdrawn selection is removed from active and archive feeds. Previously issued certificates are invalidated, but verification remains available and shows the withdrawn status. No emails are sent.</p><form id="withdraw"><label>Recognition to withdraw<select name="selectionId" id="withdraw-selection" required><option value="">Select recognition</option></select></label><label>Reason<textarea name="reason" minlength="10" maxlength="500" required placeholder="Explain the editorial or integrity concern"></textarea></label><button type="submit" class="secondary">Withdraw selected recognition</button></form><p id="withdraw-message" role="status"></p></section>
 <section class="panel" id="private-recognition-archive">

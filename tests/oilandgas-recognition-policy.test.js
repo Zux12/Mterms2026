@@ -29,10 +29,10 @@ test('coauthor name must match a published byline token',()=>{
  assert.equal(verifiedBylineAuthor(sample,'Random Person'),false);
  assert.equal(normalizedName('  A.  Lee  '),'a. lee');
 });
-test('categories enforce different minimum scores',()=>{
+test('only the Editor’s Pick is open for selection',()=>{
  assert.equal(thresholdFor('editors-pick'),70);
- assert.equal(thresholdFor('industry-impact'),60);
- assert.equal(thresholdFor('emerging-research'),60);
+ assert.throws(()=>thresholdFor('industry-impact'));
+ assert.throws(()=>thresholdFor('emerging-research'));
 });
 test('source URL cannot point to insecure or internal site',()=>{
  assert.equal(validHttpsUrl('https://doi.org/10.1234/ok'),true);

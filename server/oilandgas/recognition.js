@@ -16,11 +16,8 @@ const relatedReview=require('./recognition-related-review');
 const publicRouter=express.Router();
 const adminRouter=express.Router();
 const db=()=>mongoose.connection.useDb('oilandgas',{useCache:true}).db;
-const categories=[
- {key:'editors-pick',label:"Editor's Pick of the Week"},
- {key:'industry-impact',label:'Industry Impact Spotlight'},
- {key:'emerging-research',label:'Emerging Research Spotlight'}
-];
+const categories=policy.categories.map(key=>({key,label:policy.categoryLabels[key]}));
+const archiveCategories=['editors-pick','industry-impact','emerging-research'];
 const MAX_SCORE=100;
 const words={
  relevance:/oil|gas|petrol|hydrocarbon|refiner|pipeline|drill|offshore|lng|process|energy|carbon|emission|corrosion|meter|instrument|reservoir|safety/i,
@@ -72,15 +69,7 @@ function scorePaper(p){
   mode:'rule-based-provisional',
   note:'Textual screening score only. Do not use as evidence of technical merit or award eligibility until abstract comparability and integrity checks are complete.'};
 }
-function weekStart(date=new Date()){
- // Monday 09:00 Malaysia = Monday 01:00 UTC, Malaysia has no daylight-saving adjustment.
- const shifted=new Date(date.getTime()+8*3600000);
- const dow=(shifted.getUTCDay()+6)%7;
- shifted.setUTCHours(9,0,0,0);
- shifted.setUTCDate(shifted.getUTCDate()-dow);
- if(shifted.getTime()-8*3600000>date.getTime())shifted.setUTCDate(shifted.getUTCDate()-7);
- return new Date(shifted.getTime()-8*3600000);
-}
+const {weekStart}=adminAlert;
 function normalizeName(name){return String(name||'').normalize('NFKC').trim().toLowerCase().replace(/\s+/g,' ');}
 function isMY(p){return p.malaysianAffiliationVerified===true;}
 async function candidates(){
@@ -173,8 +162,8 @@ publicRouter.use((req,res,next)=>{const origin=req.get('Origin');
  res.set('Cache-Control','public,max-age=120');next();});
 publicRouter.get('/current',async(req,res,next)=>{try{
  const now=new Date();const items=await db().collection('recognition_selections')
- .find({status:'active',start:{$lte:now},end:{$gt:now}}).sort({category:1}).limit(3).toArray();
- res.json({programme:'WRRP-001',programmeActive:process.env.OIL_RECOGNITION_RULES_READY==='true'&&process.env.OIL_RECOGNITION_ACTIVATION_ENABLED==='true'&&process.env.OIL_RECOGNITION_AUTO==='true',emailEnabled:false,items:items.map(publicRecord)});
+ .find({category:'editors-pick',status:'active',start:{$lte:now},end:{$gt:now}}).sort({start:-1}).limit(1).toArray();
+ res.json({programme:'WRRP-001',intervalDays:adminAlert.INTERVAL_DAYS,categories:policy.categories,programmeActive:process.env.OIL_RECOGNITION_RULES_READY==='true'&&process.env.OIL_RECOGNITION_ACTIVATION_ENABLED==='true'&&process.env.OIL_RECOGNITION_AUTO==='true',emailEnabled:false,items:items.map(publicRecord)});
 }catch(e){next(e);}});
 // Admin-only archive. Mounted behind Editor's Desk authentication; public router intentionally has no archive route.
 adminRouter.get('/archive',async(req,res,next)=>{try{
@@ -182,7 +171,7 @@ adminRouter.get('/archive',async(req,res,next)=>{try{
  if(!Number.isSafeInteger(page)||page<0||page>1000)return res.status(400).json({error:'Invalid page'});
  const category=typeof req.query.category==='string'?req.query.category:'';
  const q=typeof req.query.q==='string'?req.query.q.trim():'';
- if(q.length>100||(category&&!categories.some(c=>c.key===category)))return res.status(400).json({error:'Invalid archive filter'});
+ if(q.length>100||(category&&!archiveCategories.includes(category)))return res.status(400).json({error:'Invalid archive filter'});
  const match={status:{$in:['active','archived','withdrawn']}};
  if(category)match.category=category;
  if(q){const literal=q.replace(/[^a-zA-Z0-9À-ž\s-]/g,'');
@@ -295,7 +284,9 @@ async function activationSnapshot(){
   {key:'release',ok:process.env.OIL_RECOGNITION_RELEASE_APPROVED==='true',
    label:'Full end-to-end testing and release explicitly approved'}
  ];
- return {enabled:control?.enabled===true,paused:control?.paused===true,
+ const firstPickAt=control?.firstPickAt ||
+  (control?.enabled && control.changedAt ? adminAlert.firstAvailable(new Date(control.changedAt)) : null);
+ return {firstPickAt,enabled:control?.enabled===true,paused:control?.paused===true,
   readyToEnable:needed.every(x=>x.ok),requirements:needed,
   authorEmailsEnabled:false,adminEmailAlertsEnabled:
    process.env.OIL_RECOGNITION_ADMIN_ALERTS_ENABLED==='true',
@@ -315,7 +306,9 @@ adminRouter.post('/activation-control',async(req,res,next)=>{try{
    requirements:status.requirements,enabled:status.enabled});
  const now=new Date();
  await db().collection('recognition_controls').updateOne({_id:'programme'},
-  {$set:{enabled,changedAt:now}},{upsert:true});
+  [{$set:{enabled,changedAt:now,...(enabled?{
+   firstPickAt:{$ifNull:['$firstPickAt',status.firstPickAt||adminAlert.firstAvailable(now)]}
+  }:{})}}],{upsert:true});
  await db().collection('recognition_audit').insertOne({action:enabled?'programme-master-enabled':'programme-master-disabled',
   createdAt:now,authorEmailsEnabled:false});
  res.set('Cache-Control','private,no-store').json(await activationSnapshot());
@@ -357,11 +350,11 @@ adminRouter.get('/status',async(req,res,next)=>{try{
   mode:'testing',active:active.map(publicRecord)});
 }catch(e){next(e);}});
 adminRouter.get('/preview',async(req,res,next)=>{try{
- const items=await reviewedShortlist();
+ const items=await reviewedShortlist(),master=await activationSnapshot();
  res.set('Cache-Control','private,no-store').json({
-  scheduledStart:adminAlert.plannedStart().toISOString(),emailEnabled:false,
+  scheduledStart:master.firstPickAt?adminAlert.plannedStart(new Date(),master.firstPickAt).toISOString():null,emailEnabled:false,
   scoring:deterministic.VERSION,
-  activationEnabled:(await activationSnapshot()).enabled,
+  activationEnabled:master.enabled,
   items:items.map(item=>({...item,label:categories.find(x=>x.key===item.category)?.label,
    passesThreshold:!!item.candidate&&item.candidate.assessment.total>=policy.thresholdFor(item.category)}))
  });
@@ -392,7 +385,7 @@ adminRouter.get('/preview-reviewed',async(req,res,next)=>{try{
  });
 }catch(e){next(e);}});
 adminRouter.get('/overrides',async(req,res,next)=>{try{
- const items=await db().collection('recognition_overrides').find({}).limit(20).toArray();
+ const items=await db().collection('recognition_overrides').find({category:{$in:policy.categories}}).limit(20).toArray();
  res.json({items});
 }catch(e){next(e);}});
 adminRouter.post('/override/clear',async(req,res,next)=>{try{
@@ -520,7 +513,9 @@ async function prepareFridayPreview(start){
   assessmentVersion:deterministic.VERSION,thresholdVersion:policy.THRESHOLD_VERSION,
   minimumScores:policy.MINIMUM_SCORE,
   missing:plans.filter(x=>!x.candidate).map(x=>x.category),emailStatus:'not-configured'};
- await db().collection('recognition_previews').updateOne({_id:id},{$setOnInsert:record},{upsert:true});
+ const previews=db().collection('recognition_previews');
+ await previews.updateOne({_id:id},{$setOnInsert:record},{upsert:true});
+ await previews.replaceOne({_id:id,thresholdVersion:{$ne:policy.THRESHOLD_VERSION}},record);
  return db().collection('recognition_previews').findOne({_id:id});
 }
 // Friday email is a distinct, admin-only notification. Never linked to author
@@ -587,7 +582,7 @@ adminRouter.post('/admin-email/test',async(req,res,next)=>{try{
  const smtp=require('nodemailer').createTransport({host:'smtp.hostinger.com',
   port,secure:port===465,requireTLS:port===587,
   auth:{user,pass:password},connectionTimeout:10000,socketTimeout:20000});
- const body=adminAlert.mailContents({start:adminAlert.plannedStart(now),items:categories.map(cat=>({
+ const body=adminAlert.mailContents({start:adminAlert.plannedStart(now,(await activationSnapshot()).firstPickAt),items:categories.map(cat=>({
   category:cat.key,candidate:null
  }))});
  const html=body.html.replace('PRIVATE EDITORIAL NOTICE • FRIDAY PREVIEW',
@@ -616,11 +611,12 @@ adminRouter.post('/admin-email/test',async(req,res,next)=>{try{
  }
 }catch(error){next(error);}});
 adminRouter.get('/friday-preview',async(req,res,next)=>{try{
- const start=adminAlert.plannedStart();
+ const master=await activationSnapshot();
+ const start=adminAlert.plannedStart(new Date(),master.firstPickAt);
  const id=start.toISOString().slice(0,10);
- const preview=await db().collection('recognition_previews').findOne({_id:id});
- res.set('Cache-Control','no-store').json({nextPublication:start.toISOString(),
-  previewScheduledAt:adminAlert.previewAt(start).toISOString(),
+ const preview=await db().collection('recognition_previews').findOne({_id:id,thresholdVersion:policy.THRESHOLD_VERSION});
+ res.set('Cache-Control','no-store').json({nextPublication:master.firstPickAt?start.toISOString():null,
+  previewScheduledAt:master.firstPickAt?adminAlert.previewAt(start).toISOString():null,
   status:preview?.status||'not-prepared',missing:preview?.missing||[],
   emailStatus:preview?.emailStatus||'not-configured',adminAlertEnabled:
   process.env.OIL_RECOGNITION_ADMIN_ALERTS_ENABLED==='true',
@@ -629,8 +625,8 @@ adminRouter.get('/friday-preview',async(req,res,next)=>{try{
 }catch(e){next(e);}});
 adminRouter.get('/friday-preview/email-html',async(req,res,next)=>{try{
  // Read-only HTML preview, never dispatches an email.
- const start=adminAlert.plannedStart();
- const preview=await db().collection('recognition_previews').findOne({_id:start.toISOString().slice(0,10)});
+ const start=adminAlert.plannedStart(new Date(),(await activationSnapshot()).firstPickAt);
+ const preview=await db().collection('recognition_previews').findOne({_id:start.toISOString().slice(0,10),thresholdVersion:policy.THRESHOLD_VERSION});
  const data=preview?preview.items.map(row=>({...row,candidate:row.candidate?{
   ...row.candidate,assessment:row.candidate.score}:null})):categories.map(cat=>({
   category:cat.key,candidate:null
@@ -644,7 +640,9 @@ async function activateCycle(){
  if(!master.enabled||!master.readyToEnable)
   throw Object.assign(new Error('Master recognition switch or release checks are OFF.'),{status:423});
  if(await recognitionPaused())throw Object.assign(new Error('Recognition paused by administrator.'),{status:423});
- const start=weekStart(),end=new Date(start.getTime()+7*86400000);
+ const start=adminAlert.publicationDue(new Date(),master.firstPickAt);
+ if(!start)throw Object.assign(new Error('Publication is scheduled on alternate Mondays at 09:00 MYT.'),{status:409});
+ const end=adminAlert.periodEnd(start);
  const cycleId=start.toISOString().slice(0,10);
  const selections=db().collection('recognition_selections');
  const previous=await db().collection('recognition_cycles').findOne({_id:cycleId,status:'active'});
@@ -663,7 +661,7 @@ async function activateCycle(){
  const byReview=new Map(approvedReviews.map(r=>[r.reference,r]));
  const history=await db().collection('recognition_selections').find({status:{$in:['active','archived','withdrawn']}},
   {projection:{reference:1,publicationId:1,source:1,kind:1}}).toArray();
- const proposed=saved.items.map(row=>{
+ const proposed=saved.items.filter(row=>policy.categories.includes(row.category)).map(row=>{
   const frozen=row.candidate;
   const current=frozen&&byRef.get(frozen.reference),r=current&&byReview.get(current.reference);
   const revisionMatches=!!r&&r.revision===reviewRevision(current);
@@ -1068,15 +1066,15 @@ async function scheduledTick(){
   await checkIntegrityNotices();
   if(await recognitionPaused())return;
   await autoScreenSourceVerifiedCandidates({max:5});
-  const now=new Date(),nextStart=adminAlert.plannedStart(now);
+  const now=new Date(),nextStart=adminAlert.plannedStart(now,master.firstPickAt);
   const fridayTime=adminAlert.previewAt(nextStart);
   // Preview preparation starts Friday 09:00 MYT (exactly 72h before Monday 09:00).
   if(now>=fridayTime&&now<nextStart){
    const plan=await prepareFridayPreview(nextStart);
    await sendFridayAdminAlert(plan);
   }
-  const start=weekStart(now);
-  if(now>=start&&!await db().collection('recognition_cycles').findOne({_id:start.toISOString().slice(0,10)}))
+  const start=adminAlert.publicationDue(now,master.firstPickAt);
+  if(start&&!await db().collection('recognition_cycles').findOne({_id:start.toISOString().slice(0,10)}))
    await activateCycle();
  }catch(err){console.error('Recognition schedule:',err.message);}
  finally{schedulerBusy=false;}
