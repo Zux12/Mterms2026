@@ -36,10 +36,12 @@ test('Malaysian preference is narrow, not a large quality override',()=>{
  const r2=choose([p('higher','G. Researcher',{assessment:{...base.assessment,total:100}}),mal],[],new Date('2026-11-16'));
  assert.equal(r2[0].candidate.reference,'higher');
 });
-test('score below threshold cannot receive an automatic recognition',()=>{
+test('an approved paper qualifies at 60 points and falls short at 59',()=>{
+ const date=new Date('2026-11-16');
  const low=p('low','A. Researcher',{assessment:{...base.assessment,total:59}});
- const r=choose([low],[],new Date('2026-11-16'));
- assert.ok(r.every(x=>x.candidate===null));
+ const passing=p('passing','B. Researcher',{assessment:{...base.assessment,total:60}});
+ assert.equal(choose([low],[],date)[0].candidate,null);
+ assert.equal(choose([passing],[],date)[0].candidate.reference,'passing');
 });
 
 test('a paper remains permanently excluded after multiple years and across categories',()=>{

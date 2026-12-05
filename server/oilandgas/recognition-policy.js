@@ -33,8 +33,8 @@ function authorTokens(p) {
 function verifiedBylineAuthor(p, name) {
   return authorTokens(p).some(x=>normalizedName(x) === normalizedName(name));
 }
-const THRESHOLD_VERSION = 'editors-pick-fortnight-v1';
-const MINIMUM_SCORE = Object.freeze({'editors-pick':70});
+const THRESHOLD_VERSION = 'editors-pick-fortnight-v2';
+const MINIMUM_SCORE = Object.freeze({'editors-pick':60});
 function thresholdFor(category) {
   if (!categories.includes(category)) throw new Error('Invalid category');
   return MINIMUM_SCORE[category];

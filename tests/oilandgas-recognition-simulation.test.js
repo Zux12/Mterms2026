@@ -45,7 +45,7 @@ test('multiple cleared records produce exactly one Editor’s Pick',()=>{
  const papers=[synthetic('OG-P-AAAAAAAAAAAAAAAA','A Researcher','a'),
   synthetic('OG-P-BBBBBBBBBBBBBBBB','B Researcher','b'),
   synthetic('OG-P-CCCCCCCCCCCCCCCC','C Researcher','c')];
- assert.ok(papers.every(x=>x.assessment.total>=70));
+ assert.ok(papers.every(x=>x.assessment.total>=policy.thresholdFor('editors-pick')));
  const rows=selector.choose(papers,[],friday);
  assert.equal(rows.filter(x=>x.candidate).length,1);
  assert.equal(new Set(rows.map(x=>x.candidate.source)).size,1);

@@ -30,7 +30,7 @@ test('coauthor name must match a published byline token',()=>{
  assert.equal(normalizedName('  A.  Lee  '),'a. lee');
 });
 test('only the Editor’s Pick is open for selection',()=>{
- assert.equal(thresholdFor('editors-pick'),70);
+ assert.equal(thresholdFor('editors-pick'),60);
  assert.throws(()=>thresholdFor('industry-impact'));
  assert.throws(()=>thresholdFor('emerging-research'));
 });
