@@ -174,9 +174,10 @@ jobs:
                 headers:{Authorization:'Bearer '+process.env.HEROKU_API_KEY,
                   Accept:'application/vnd.heroku+json; version=3'},
                 signal:AbortSignal.timeout(15000),redirect:'error'});
-              if(!r.ok)throw Error('Heroku release status HTTP '+r.status);
+              if(!r.ok||r.headers.get('Next-Range'))throw Error('Heroku release status unavailable or incomplete');
               const rows=await r.json();
-              if(!Array.isArray(rows)||!rows.length)throw Error('Missing Heroku release result');
+              if(!Array.isArray(rows)||!rows.length||rows.some(r=>!Number.isSafeInteger(r?.version)||r.version<1))
+                throw Error('Missing or invalid Heroku release result');
               latest=rows.reduce((a,b)=>Number(a.version)>Number(b.version)?a:b);
               if(!Number.isInteger(latest.version)||!latest.id)
                 throw Error('Malformed Heroku release status');
@@ -199,6 +200,10 @@ jobs:
                   const slug=await slugResponse.json();
                   if(slug.id!==latest.slug.id||!slug.commit||slug.commit!==expected)
                     throw Error('New Heroku slug Git SHA does not match pushed revision');
+                  // Keep the exact verified deployment identity through both smoke checks.
+                  fs.writeFileSync(path.join(process.env.RUNNER_TEMP,'jalan-pilot-verified-release.json'),
+                    JSON.stringify({id:latest.id,version:latest.version,slugId:latest.slug.id}),
+                    {mode:0o600,flag:'wx'});
                   console.log('Verified new Heroku pilot release: version '+latest.version+
                     ', release ID '+latest.id+', status succeeded');
                   return;
@@ -210,9 +215,6 @@ jobs:
             throw Error('No newer succeeded code-slug release than baseline '+base.version);
           })().catch(e=>{console.error(String(e.message).slice(0,170));process.exitCode=1});
           NODE
-      - name: Remove release baseline file
-        if: always()
-        run: rm -f "$RUNNER_TEMP/jalan-pilot-release-baseline.json" "$RUNNER_TEMP/jalan-expected-heroku-commit"
       # The independent trusted-branch smoke job can finish before deployment.
       # Validate the newly deployed revision, not merely the preceding release.
       - name: Confirm validation-only mode does not deploy
@@ -234,3 +236,23 @@ jobs:
           # validation-only checks of the old code do not assert this.
           JALAN_REQUIRE_SNAP_UI: ${{ !inputs.validation_only }}
         run: node server/jalan/smoke-heroku-private-mobile.js
+      - name: Recheck exact deployed release and router privacy after both smoke checks (GET only)
+        if: ${{ !inputs.validation_only }}
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs=require('node:fs'),path=require('node:path');
+          const {verifyPrePush}=require('./server/jalan/assert-heroku-private-git-target-readonly');
+          (async()=>{
+            const baseline=JSON.parse(fs.readFileSync(path.join(process.env.RUNNER_TEMP,
+              'jalan-pilot-verified-release.json'),'utf8'));
+            await verifyPrePush({baseline});
+            console.log('App identity, router redaction and exact verified release unchanged after smoke checks (GET only).');
+          })().catch(()=>{
+            console.error('Private release acceptance BLOCKED: final identity, privacy or release snapshot unavailable/changed.');
+            process.exitCode=1;
+          });
+          NODE
+      - name: Remove release baseline files
+        if: always()
+        run: rm -f "$RUNNER_TEMP/jalan-pilot-release-baseline.json" "$RUNNER_TEMP/jalan-expected-heroku-commit" "$RUNNER_TEMP/jalan-pilot-verified-release.json"

@@ -355,3 +355,26 @@ test('manual private code deployment cannot begin before qualified rollback pref
  assert.doesNotMatch(yaml.split('permissions:')[0],/\n\s*push:/,
   'no automatic deployment trigger');
 });
+
+test('private release smoke acceptance is bounded by exact verified release and final privacy/identity fence',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const y=fs.readFileSync(path.join(__dirname,'..','..','.github','workflows',
+  'jalan-heroku-private-pilot-deploy.yml'),'utf8');
+ const provenance=y.indexOf('Confirm newer successful Heroku release (read-only)');
+ const slug=y.indexOf('slug.commit!==expected',provenance);
+ const record=y.indexOf("fs.writeFileSync(path.join(process.env.RUNNER_TEMP,'jalan-pilot-verified-release.json')",slug);
+ const http=y.indexOf('run: node server/jalan/smoke-heroku-private-pilot.js');
+ const mobile=y.indexOf('run: node server/jalan/smoke-heroku-private-mobile.js');
+ const final=y.indexOf('Recheck exact deployed release and router privacy after both smoke checks (GET only)');
+ const cleanup=y.indexOf('Remove release baseline files');
+ assert.ok(provenance>0&&slug>provenance&&record>slug&&http>record&&mobile>http&&final>mobile&&cleanup>final);
+ assert.ok(y.slice(provenance,record).includes("r.headers.get('Next-Range')"));
+ assert.ok(y.slice(provenance,record).includes('rows.some(r=>!Number.isSafeInteger(r?.version)||r.version<1)'));
+ const gate=y.slice(final,cleanup);
+ assert.ok(gate.includes('if: ${{ !inputs.validation_only }}'));
+ assert.ok(gate.includes("'jalan-pilot-verified-release.json'"));
+ assert.ok(gate.includes('await verifyPrePush({baseline})'));
+ assert.ok(gate.includes('process.exitCode=1'));
+ assert.ok(y.slice(cleanup).includes('if: always()'));
+ assert.ok(y.slice(cleanup).includes('"$RUNNER_TEMP/jalan-pilot-verified-release.json"'));
+});
