@@ -485,3 +485,25 @@ For later authorized read-only graph comparison, the revised Selangor FT28 desig
 Total designated length 20.369 km; these are statutory corridor endpoints, not GPS tracks, directions of legal travel, precise lane shapes or route distances. Map 14 distinguishes federal designation from other mapped roads and jurisdiction boundaries. **Deletion of a separate federal-road listing is not a closure or demolition order, and the gaps between the four designated sections are not evidence of disconnected physical roads.** Do not delete graph edges, impose bans or infer reciprocal ramps from this administrative revision. Historical 2017 directional-design and 2022 inventory evidence remains useful only as historical provenance.
 
 Next: check for subsequent amendments and current asset-maintainer/as-built and signage evidence; compare public fixed anchors against timestamped authorized private graph and TomTom whole O/D geometry, checking directed ramp identity and grade separately. No live graph query or route result obtained; no current legal turn or independent journey established. N09 PARTIAL, N06 unapproved, N10 0/20, N15 NOT PHONE READY. No runtime or database change.
+
+
+## 6 December 2026 ~02:00 MYT — EKVE Ukay Perdana/Kg. Pasir directional ramp and statutory speed-limit evidence (N09/N06)
+
+The AGC [P.U. (A) 33/2026, EKVE speed-limit amendment](https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/3324631/PUA%2033_2026.pdf) was published 23 January 2026, effective 26 January 2026, amending P.U. (A) 318/2025. Visually inspected actual English PDF pp. 8–10 (schedule), 12–13 (Maps 6–7). Independently, the [EKVE concessionaire announcement of 26 January 2026](https://www.ekve.com.my/news/pembukaan-jajaran-naik-taraf-jalan-ukay-perdana-termasuk-ramp-1-dan-ramp-2.) confirms planned public opening of upgraded Ukay Perdana Ramp 1 and Ramp 2 that day after noon, serving Gombak and Lembah Keramat/Wangsa Maju. This establishes dated opening evidence, not present unrestricted access.
+
+The six statutory intervals below preserve the original signed northing/easting pairs in GDM2000 as printed (not latitude/longitude):
+
+| Schedule | Road/section | Start N,E | End N,E | km/h |
+|---|---|---|---|---:|
+| h | Spur km 0.00–3.04, Kg. Pasir to Ukay Perdana | -53582.172, 28526.241 | -52240.461, 30764.039 | 60 |
+| i(i) | Ukay Perdana | -53591.045, 28785.413 | -53226.479, 29966.472 | 40 |
+| i(ii) | Ukay Perdana | -53285.900, 29940.505 | -53318.483, 29162.632 | 40 |
+| i(iii) | Ukay Perdana | -52358.012, 30392.486 | -52662.664, 30266.364 | 40 |
+| j(i) | Kg. Pasir interchange | -53594.625, 28649.343 | -53573.710, 28470.608 | 25 |
+| j(ii) | Kg. Pasir interchange | -53817.753, 28398.293 | -53566.079, 28348.019 | 25 |
+
+Map 7 separates the MRR2 Ampang- and Gombak-bound carriageways and marks directional arrows on the Ukay Perdana and AU4-side connections, including a curved movement near the southern end. Map 6 distinguishes directional alignments, speed-boundary marks and other roads. Both maps explicitly not to scale; these are useful topology and speed-limit corroboration, not surveyed lane centerlines, proof of vertical grade or permission to infer every reverse movement.
+
+**CRS safety HOLD:** Gazette names GDM2000 datum but does not specify a projected CRS identifier in the inspected pages. Tested candidate [EPSG:3380 Selangor Grid](https://epsg.io/3380) offline using pyproj 3.7.2, Transformer.from_crs(3380,4326,always_xy=True).transform(28526.241,-53582.172), returning lon 101.95892546, lat 2.68932206, outside the named KL interchange. Reject this candidate transformation for operational graph matching; no guessed offsets, sign changes or fabricated WGS84 points. Obtain authority-confirmed projection parameters or independent georeferenced control points first. This prevents a plausible-looking but geographically incorrect speed-limit/turn assignment.
+
+Next: compare directed ramps separately with current signed road geometry, real TomTom and authorized private fullgraph POST; check for later speed orders and temporary controls; do not alter routing weights or display a gazetted limit on a nearby parallel road until actual edge and CRS identification. Statutory speed limit is not observed traffic speed or ETA. No 20-case denominator expansion or acceptance, no live provider/graph result, no code or DB changes. N09 PARTIAL, N06 unapproved, N10 0/20, N15 NOT PHONE READY.
