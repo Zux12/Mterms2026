@@ -106,7 +106,8 @@ test('manual pilot release is code-only: no provisioning, credential rotation or
  const gate=yaml.indexOf('BLOCK private deploy unless prior code release is eligible to restore');
  const baseline=yaml.indexOf('Record pre-push Heroku release baseline (non-secret)');
  const push=yaml.indexOf('git push --force https://git.heroku.com/jalan-kl-private-pilot.git');
- assert.ok(gate>0&&baseline>gate&&push>baseline);
+ assert.ok(baseline>0&&gate>baseline&&push>gate);
+ assert.ok(yaml.includes('run: node server/jalan/check-pilot-manual-release-safety.js --require-baseline'));
  assert.match(yaml,/workflow_dispatch:/);
  assert.doesNotMatch(yaml.split('permissions:')[0],/\n\s*push:/,
   'no automatic code deployment');
@@ -341,13 +342,13 @@ test('manual private code deployment cannot begin before qualified rollback pref
  const safeguard=yaml.indexOf('BLOCK private deploy unless prior code release is eligible to restore');
  const baseline=yaml.indexOf('Record pre-push Heroku release baseline (non-secret)');
  const push=yaml.indexOf('git push --force https://git.heroku.com/jalan-kl-private-pilot.git');
- assert.ok(privacy>0&&safeguard>privacy&&baseline>safeguard&&push>baseline,
+ assert.ok(privacy>0&&baseline>privacy&&safeguard>baseline&&push>safeguard,
   'qualified GET-only rollback preflight must run before the code push');
  assert.ok(!yaml.includes('run: node server/jalan/configure-heroku-private-pilot.js'),
   'code-only release must not write or rotate private Heroku config');
  assert.doesNotMatch(yaml,/\/config-vars[^\n]*PATCH/,
   'deployment workflow must never PATCH config variables');
- assert.ok(yaml.slice(safeguard,baseline).includes('if: ${{ !inputs.validation_only }}'),
+ assert.ok(yaml.slice(safeguard,push).includes('if: ${{ !inputs.validation_only }}'),
   'existing read-only validation-only flow must skip the release gate');
  assert.ok(yaml.includes('run: node server/jalan/check-pilot-manual-release-safety.js'));
  assert.ok(yaml.includes("if: github.ref == 'refs/heads/jalan-v4102-routing-regression-tests'"));

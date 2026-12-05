@@ -64,11 +64,8 @@ jobs:
         env:
           HEROKU_API_KEY: ${{ secrets.HEROKU_API_KEY }}
         run: node server/jalan/audit-private-heroku-router-privacy-readonly.js --require-enabled
-      - name: BLOCK private deploy unless prior code release is eligible to restore (GET only)
-        if: ${{ !inputs.validation_only }}
-        run: node server/jalan/check-pilot-manual-release-safety.js
-      # Release is strictly code-only. Required variables and previous release
-      # compatibility are already independently checked by the GET-only gate.
+      # Release is strictly code-only. Capture the baseline before the GET-only
+      # restore preflight, which must verify that same app release version.
       # Never rotate/create pilot credentials as a side effect of code deployment.
       - name: Record pre-push Heroku release baseline (non-secret)
         if: ${{ !inputs.validation_only }}
@@ -81,11 +78,11 @@ jobs:
               headers:{Authorization:'Bearer '+process.env.HEROKU_API_KEY,
                 Accept:'application/vnd.heroku+json; version=3'},
               signal:AbortSignal.timeout(15000),redirect:'error'});
-            if(!r.ok)throw Error('Heroku releases lookup HTTP '+r.status);
+            if(!r.ok||r.headers.get('Next-Range'))throw Error('Heroku release history unavailable or incomplete');
             const rows=await r.json();
             if(!Array.isArray(rows)||!rows.length)throw Error('Missing Heroku release baseline');
             const latest=rows.reduce((a,b)=>Number(a.version)>Number(b.version)?a:b);
-            if(!Number.isInteger(latest.version)||!latest.id||!latest.slug?.id)
+            if(!Number.isSafeInteger(latest.version)||latest.version<1||latest.status!=='succeeded'||!latest.id||!latest.slug?.id)
               throw Error('Invalid Heroku release or missing baseline code slug');
             fs.writeFileSync(path.join(process.env.RUNNER_TEMP,'jalan-pilot-release-baseline.json'),
               JSON.stringify({id:latest.id,version:latest.version,slugId:latest.slug.id}),
@@ -93,6 +90,9 @@ jobs:
             console.log('Captured previous Heroku release version '+latest.version);
           })().catch(e=>{console.error(String(e.message).slice(0,150));process.exitCode=1});
           NODE
+      - name: BLOCK private deploy unless prior code release is eligible to restore (GET only)
+        if: ${{ !inputs.validation_only }}
+        run: node server/jalan/check-pilot-manual-release-safety.js --require-baseline
       - name: Deploy experimental branch to dedicated Heroku Git remote
         if: ${{ !inputs.validation_only }}
         shell: bash

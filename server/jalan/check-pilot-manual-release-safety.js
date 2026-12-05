@@ -7,7 +7,9 @@ const {audit:auditCode}=require('./audit-heroku-pilot-rollback-readonly');
 const {audit:auditConfig}=require('./audit-heroku-pilot-release-config-readonly');
 const PRIVATE=APPS.find(app=>app.role==='private');
 async function preflight({fetcher=fetch,key=process.env.HEROKU_API_KEY,
- expectedUri=process.env.JALAN_READONLY_MONGODB_URI,log=console.log}={}){
+ expectedUri=process.env.JALAN_READONLY_MONGODB_URI,log=console.log,expectedCurrentVersion=null}={}){
+ if(expectedCurrentVersion!==null&&(!Number.isSafeInteger(expectedCurrentVersion)||expectedCurrentVersion<1))
+  throw Error('private-release-baseline-invalid');
  if(!PRIVATE||typeof key!=='string'||key.length<16||
     typeof expectedUri!=='string'||!expectedUri)
   throw Error('private-release-preflight-access-unavailable');
@@ -26,7 +28,8 @@ async function preflight({fetcher=fetch,key=process.env.HEROKU_API_KEY,
  if(code.state!=='previous-code-slug-metadata-verified'||
     cfg.eligible!=='confirmed'||cfg.compatible!==true||
     code.currentVersion!==cfg.currentVersion||
-    code.previousVersion!==cfg.previousVersion)
+    code.previousVersion!==cfg.previousVersion||
+    (expectedCurrentVersion!==null&&code.currentVersion!==expectedCurrentVersion))
   throw Error('prior-private-code-restore-not-verified');
  const info={appIdentityPinned:true,priorCodeSlugVerified:true,
   priorReleaseEligible:true,configCompatible:true,
@@ -35,7 +38,19 @@ async function preflight({fetcher=fetch,key=process.env.HEROKU_API_KEY,
  log('A future actual restore and authenticated post-restore smoke are still REQUIRED.');
  return info;
 }
-if(require.main===module)preflight().catch(()=>{
+async function main(){
+ if(!process.argv.includes('--require-baseline'))return preflight();
+ const fs=require('node:fs'),path=require('node:path');
+ if(!process.env.RUNNER_TEMP)throw Error('private-release-baseline-unavailable');
+ const baseline=JSON.parse(fs.readFileSync(path.join(process.env.RUNNER_TEMP,
+  'jalan-pilot-release-baseline.json'),'utf8'));
+ if(!Number.isSafeInteger(baseline?.version)||baseline.version<1||
+    typeof baseline.id!=='string'||!baseline.id||
+    typeof baseline.slugId!=='string'||!baseline.slugId)
+  throw Error('private-release-baseline-invalid');
+ return preflight({expectedCurrentVersion:baseline.version});
+}
+if(require.main===module)main().catch(()=>{
  console.error('Manual private deployment BLOCKED: restorable previous release preflight not verified. No preflight writes or secrets disclosed.');
  process.exitCode=1;
 });
