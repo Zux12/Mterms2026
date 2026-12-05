@@ -73,3 +73,17 @@ test('release-version race across separate reads is rejected',async()=>{
  await assert.rejects(preflight({fetcher:f.fetcher,key:'K'.repeat(40),expectedUri:uri,log:()=>{}}),
   /restore-not-verified/);
 });
+
+test('captured pre-push release version must match both rollback audits',async()=>{
+ const args={key:'K'.repeat(40),expectedUri:uri,log:()=>{}};
+ const same=fixture();
+ assert.equal((await preflight({...args,fetcher:same.fetcher,expectedCurrentVersion:15})).priorVersion,14);
+ for(const expectedCurrentVersion of [14,16]){
+  const f=fixture();
+  await assert.rejects(preflight({...args,fetcher:f.fetcher,expectedCurrentVersion}),/restore-not-verified/);
+  assert.ok(f.calls.every(x=>x.method==='GET'));
+ }
+ const invalid=fixture();
+ await assert.rejects(preflight({...args,fetcher:invalid.fetcher,expectedCurrentVersion:0}),/baseline-invalid/);
+ assert.equal(invalid.calls.length,0);
+});
