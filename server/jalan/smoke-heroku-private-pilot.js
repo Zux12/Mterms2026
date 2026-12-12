@@ -1,28 +1,10 @@
 'use strict';
 // Read-only authenticated smoke of SEPARATE private Heroku pilot; no coords logged.
 // The dedicated Heroku config and Basic auth secrets are never printed.
-const APP='jalan-kl-private-pilot';
+const {loadSmokeTarget}=require('./assert-heroku-private-git-target-readonly');
 const {audit,mayRunLegacyCoordinateGet}=require('./audit-private-heroku-router-privacy-readonly');
 async function main(){
- const key=process.env.HEROKU_API_KEY;
- if(!key||key.length<16)throw Error('Heroku workflow credential is unavailable');
- const headers={Authorization:'Bearer '+key,
-  Accept:'application/vnd.heroku+json; version=3'};
- const get=async(url)=>{
-  const r=await fetch(url,{headers,redirect:'error',
-   signal:AbortSignal.timeout(15000)});
-  if(!r.ok)throw Error('Heroku API returned HTTP '+r.status);
-  return r.json();
- };
- const app=await get('https://api.heroku.com/apps/'+APP);
- const vars=await get('https://api.heroku.com/apps/'+APP+'/config-vars');
- if(app.name!==APP)throw Error('Unexpected target application');
- const url=new URL(app.web_url);
- if(url.protocol!=='https:'||!/^[a-z0-9-]+\.herokuapp\.com$/.test(url.hostname))
-  throw Error('Unexpected canonical Heroku domain');
- const pw=vars.JALAN_PILOT_ACCESS_PASSWORD,token=vars.JALAN_PREVIEW_TOKEN;
- if(!pw||pw.length<32||!token||token.length<32||pw===token)
-  throw Error('Private Heroku pilot credentials not provisioned');
+ const {origin:url,password:pw,token}=await loadSmokeTarget();
  const auth='Basic '+Buffer.from('jalan-pilot:'+pw).toString('base64');
  const request=async(path,timeout=20000,options={})=>{
   const result=await fetch(url.origin+path,{

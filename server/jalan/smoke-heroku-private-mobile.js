@@ -3,31 +3,17 @@
 // Heroku JALAN pilot. Never log credentials, URLs with coordinates or GPS traces.
 // Executes only after the trusted workflow verifies a new Heroku code release.
 const {chromium}=require('playwright');
-const APP='jalan-kl-private-pilot';
+const {loadSmokeTarget}=require('./assert-heroku-private-git-target-readonly');
 const {audit,mayRunLegacyCoordinateGet}=require('./audit-private-heroku-router-privacy-readonly');
 async function main(){
- const key=process.env.HEROKU_API_KEY;
- if(!key||key.length<16)throw Error('missing-service-credential');
- const response=await fetch('https://api.heroku.com/apps/'+APP,{
-  headers:{Authorization:'Bearer '+key,Accept:'application/vnd.heroku+json; version=3'},
-  redirect:'error',signal:AbortSignal.timeout(15000)});
- if(!response.ok)throw Error('app-metadata-unavailable');
- const app=await response.json();
- if(app.name!==APP)throw Error('wrong-app');
- const origin=new URL(app.web_url);
- if(origin.protocol!=='https:'||!/^[a-z0-9-]+\.herokuapp\.com$/.test(origin.hostname))
-  throw Error('invalid-private-domain');
- const configResponse=await fetch('https://api.heroku.com/apps/'+APP+'/config-vars',{
-  headers:{Authorization:'Bearer '+key,Accept:'application/vnd.heroku+json; version=3'},
-  redirect:'error',signal:AbortSignal.timeout(15000)});
- if(!configResponse.ok)throw Error('pilot-config-unavailable');
- const config=await configResponse.json();
- const password=config.JALAN_PILOT_ACCESS_PASSWORD,token=config.JALAN_PREVIEW_TOKEN;
- if(!password||password.length<32||!token||token.length<32||password===token)
-  throw Error('pilot-auth-unavailable');
+ const {origin,password,token}=await loadSmokeTarget();
  let browser;
  try{
-  browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+  // The Chromium child does not need Heroku platform or Atlas credentials.
+  const browserEnv={...process.env};
+  delete browserEnv.HEROKU_API_KEY;
+  delete browserEnv.JALAN_READONLY_MONGODB_URI;
+  browser=await chromium.launch({headless:true,args:['--no-sandbox'],env:browserEnv});
   const context=await browser.newContext({
    viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true,
    httpCredentials:{username:'jalan-pilot',password,origin:origin.origin},
