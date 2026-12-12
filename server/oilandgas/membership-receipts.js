@@ -1,6 +1,7 @@
 'use strict';
 const mongoose = require('mongoose');
 const nodemailer = require('nodemailer');
+const receiptAddress = require('./receipt-address');
 const crypto = require('crypto');
 
 const members=()=>mongoose.connection.useDb('oilandgas',{useCache:true}).collection('members');
@@ -43,7 +44,7 @@ async function deliverReceipts(){
           connectionTimeout:10000,socketTimeout:20000
         });
         const accepted=await transport.sendMail({
-          from:'Oil & Gas Community <receipts@updates.oilandgas.eu.com>',
+          from:{name:'Oil & Gas Community',address:receiptAddress},
           to:member.email,
           subject:'Oil & Gas Community — Membership Application Received',
           text:message(member),

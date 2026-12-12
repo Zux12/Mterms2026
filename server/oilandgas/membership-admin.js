@@ -2,6 +2,7 @@
 const express = require('express');
 const mongoose = require('mongoose');
 const nodemailer = require('nodemailer');
+const receiptAddress = require('./receipt-address');
 const crypto = require('crypto');
 
 // IMPORTANT: mount AFTER the existing Editor's Desk session authentication middleware.
@@ -79,7 +80,7 @@ async function deliverQueued() {
           connectionTimeout:10000,socketTimeout:20000
         });
         const sent=await transport.sendMail({
-          from:'Oil & Gas Community <receipts@updates.oilandgas.eu.com>',
+          from:{name:'Oil & Gas Community',address:receiptAddress},
           to:row.email,
           subject:'Welcome to Oil & Gas Community — Membership Approved',
           text:welcomeMessage(row),
