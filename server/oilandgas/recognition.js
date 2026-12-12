@@ -221,6 +221,15 @@ function letterNoStore(req,res,next){
   'X-Robots-Tag':'noindex, nofollow','X-Content-Type-Options':'nosniff'});
  next();
 }
+// Owner rehearsal records are separate from official letters and never activate awards.
+publicRouter.get('/owner-letter-check/:token',letterNoStore,async(req,res,next)=>{try{
+ const proof=require('./recognition-owner-proof');
+ if(!TRACKING_TOKEN_RE.test(req.params.token))return res.sendStatus(404);
+ const record=await db().collection(proof.COLLECTION).findOne({token:req.params.token},{
+  projection:{authorIndex:1}});
+ if(!record||!Number.isInteger(record.authorIndex)||!proof.AUTHORS[record.authorIndex])return res.sendStatus(404);
+ return res.type('html').send(proof.verificationPage(record.authorIndex));
+}catch(e){next(e);}});
 publicRouter.get('/letter-link/:token',letterNoStore,async(req,res,next)=>{try{
  const token=req.params.token||'';
  if(!TRACKING_TOKEN_RE.test(token))return res.sendStatus(404);
