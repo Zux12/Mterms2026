@@ -9,7 +9,11 @@ async function main(){
  const {origin,password,token}=await loadSmokeTarget();
  let browser;
  try{
-  browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+  // The Chromium child does not need Heroku platform or Atlas credentials.
+  const browserEnv={...process.env};
+  delete browserEnv.HEROKU_API_KEY;
+  delete browserEnv.JALAN_READONLY_MONGODB_URI;
+  browser=await chromium.launch({headless:true,args:['--no-sandbox'],env:browserEnv});
   const context=await browser.newContext({
    viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true,
    httpCredentials:{username:'jalan-pilot',password,origin:origin.origin},

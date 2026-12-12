@@ -246,7 +246,9 @@ test('private Heroku deployment validates authenticated mobile UI only after rou
  const http=yml.indexOf('run: node server/jalan/smoke-heroku-private-pilot.js');
  const install=yml.indexOf('npx playwright install --with-deps chromium');
  const mobile=yml.indexOf('run: node server/jalan/smoke-heroku-private-mobile.js');
- assert.ok(release>0&&http>release&&install>http&&mobile>install);
+ assert.ok(install>0&&release>install&&http>release&&mobile>http);
+ const push=yml.indexOf('git push --force https://git.heroku.com/jalan-kl-private-pilot.git');
+ assert.ok(push>install&&release>push,'browser dependency failures must precede the release write');
  assert.ok(yml.includes("if: github.ref == 'refs/heads/jalan-v4102-routing-regression-tests'"));
  const source=fs.readFileSync(path.join(__dirname,'smoke-heroku-private-mobile.js'),'utf8');
  assert.ok(source.includes('isMobile:true,hasTouch:true'));
@@ -414,4 +416,25 @@ test('both private smoke clients load credentials only from approved app UUID',a
   assert.ok(source.includes('await loadSmokeTarget()'));
   assert.doesNotMatch(source,/api\.heroku\.com\/apps\//);
  }
+});
+
+
+test('manual private release scopes platform and database credentials to required steps',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const yaml=fs.readFileSync(path.join(__dirname,'..','..','.github','workflows','jalan-heroku-private-pilot-deploy.yml'),'utf8');
+ const [job,...steps]=yaml.split(/\n      - /);
+ assert.doesNotMatch(job,/secrets\.(HEROKU_API_KEY|JALAN_READONLY_MONGODB_URI)/);
+ const install=steps.find(s=>s.startsWith('name: Install browser dependencies'));
+ assert.ok(install&&install.includes('playwright@1.58.2'));
+ assert.doesNotMatch(install,/secrets\.|HEROKU_API_KEY|JALAN_READONLY_MONGODB_URI/);
+ const keySteps=steps.filter(s=>s.includes('secrets.HEROKU_API_KEY'));
+ const uriSteps=steps.filter(s=>s.includes('secrets.JALAN_READONLY_MONGODB_URI'));
+ assert.equal(keySteps.length,10);
+ assert.equal(uriSteps.length,2);
+ assert.ok(uriSteps.every(s=>/Verify narrowly scoped experimental entrypoint|BLOCK private deploy unless prior code release/.test(s)));
+ for(const s of steps.filter(s=>/^(?:uses:|name: (?:BLOCK private code release|Confirm validation-only|Install browser dependencies|Remove release baseline))/.test(s)))assert.doesNotMatch(s,/secrets\./);
+ const mobile=fs.readFileSync(path.join(__dirname,'smoke-heroku-private-mobile.js'),'utf8');
+ assert.match(mobile,/delete browserEnv\.HEROKU_API_KEY/);
+ assert.match(mobile,/delete browserEnv\.JALAN_READONLY_MONGODB_URI/);
+ assert.match(mobile,/chromium\.launch\(\{[^\n]*env:browserEnv/);
 });

@@ -28,9 +28,6 @@ jobs:
     if: github.ref == 'refs/heads/jalan-v4102-routing-regression-tests'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    env:
-      HEROKU_API_KEY: ${{ secrets.HEROKU_API_KEY }}
-      JALAN_READONLY_MONGODB_URI: ${{ secrets.JALAN_READONLY_MONGODB_URI }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -40,6 +37,9 @@ jobs:
         with:
           node-version: '20'
       - name: Verify narrowly scoped experimental entrypoint
+        env:
+          HEROKU_API_KEY: ${{ secrets.HEROKU_API_KEY }}
+          JALAN_READONLY_MONGODB_URI: ${{ secrets.JALAN_READONLY_MONGODB_URI }}
         shell: bash
         run: |
           # The GitHub branch must retain the production-safe entrypoint.
@@ -59,6 +59,11 @@ jobs:
             exit 1
           fi
           echo 'Explicit private code-release approval recognized; read-only safety checks follow.'
+      # Resolve browser dependencies before any release write, without platform or database credentials.
+      - name: Install browser dependencies for private mobile acceptance
+        run: |
+          npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.58.2
+          npx playwright install --with-deps chromium
       - name: BLOCK manual code deployment unless dedicated private Heroku query redaction is enabled (GET only)
         if: ${{ !inputs.validation_only }}
         env:
@@ -69,6 +74,8 @@ jobs:
       # Never rotate/create pilot credentials as a side effect of code deployment.
       - name: Record pre-push Heroku release baseline (non-secret)
         if: ${{ !inputs.validation_only }}
+        env:
+          HEROKU_API_KEY: ${{ secrets.HEROKU_API_KEY }}
         shell: bash
         run: |
           node <<'NODE'
@@ -92,9 +99,14 @@ jobs:
           NODE
       - name: BLOCK private deploy unless prior code release is eligible to restore (GET only)
         if: ${{ !inputs.validation_only }}
+        env:
+          HEROKU_API_KEY: ${{ secrets.HEROKU_API_KEY }}
+          JALAN_READONLY_MONGODB_URI: ${{ secrets.JALAN_READONLY_MONGODB_URI }}
         run: node server/jalan/check-pilot-manual-release-safety.js --require-baseline
       - name: Deploy experimental branch to dedicated Heroku Git remote
         if: ${{ !inputs.validation_only }}
+        env:
+          HEROKU_API_KEY: ${{ secrets.HEROKU_API_KEY }}
         shell: bash
         run: |
           set -euo pipefail
@@ -129,6 +141,8 @@ jobs:
           rm -f "$askpass"
       - name: Verify canonical private pilot URL rejects anonymous visitors
         if: ${{ !inputs.validation_only }}
+        env:
+          HEROKU_API_KEY: ${{ secrets.HEROKU_API_KEY }}
         shell: bash
         run: |
           set -euo pipefail
@@ -161,6 +175,8 @@ jobs:
           NODE
       - name: Confirm newer successful Heroku release (read-only)
         if: ${{ !inputs.validation_only }}
+        env:
+          HEROKU_API_KEY: ${{ secrets.HEROKU_API_KEY }}
         shell: bash
         run: |
           node <<'NODE'
@@ -223,21 +239,21 @@ jobs:
           echo "Validation-only: checking existing deployed JALAN pilot; no Heroku writes or Git push."
       - name: Verify authenticated private pilot after deployed revision
         env:
+          HEROKU_API_KEY: ${{ secrets.HEROKU_API_KEY }}
           # Validate old v15 without write; NEW code must support POST and retire GET.
           JALAN_REQUIRE_POST_ROUTE: ${{ !inputs.validation_only }}
         run: node server/jalan/smoke-heroku-private-pilot.js
-      - name: Install browser dependencies for private mobile acceptance
-        run: |
-          npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.58.2
-          npx playwright install --with-deps chromium
       - name: Verify authenticated 390px private mobile pilot after deployed revision
         env:
+          HEROKU_API_KEY: ${{ secrets.HEROKU_API_KEY }}
           # New code deployments MUST show PR #43 snap offsets; legacy
           # validation-only checks of the old code do not assert this.
           JALAN_REQUIRE_SNAP_UI: ${{ !inputs.validation_only }}
         run: node server/jalan/smoke-heroku-private-mobile.js
       - name: Recheck exact deployed release and router privacy after both smoke checks (GET only)
         if: ${{ !inputs.validation_only }}
+        env:
+          HEROKU_API_KEY: ${{ secrets.HEROKU_API_KEY }}
         shell: bash
         run: |
           node <<'NODE'
