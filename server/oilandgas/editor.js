@@ -4,6 +4,7 @@ const crypto = require('crypto');
 const path = require('path');
 const mongoose = require('mongoose');
 const mail = require('nodemailer');
+const receiptAddress = require('./receipt-address');
 const router = express.Router();
 const database = () => mongoose.connection.useDb('oilandgas', {useCache:true}).db;
 const industryNews = require('./industry-news');
@@ -342,7 +343,7 @@ async function sendDecisions(){
       const claim={_id:r._id,'declineMail.lock':lock};
       try{
         const smtp=mail.createTransport({host:'smtp.resend.com',port:465,secure:true,auth:{user:'resend',pass:process.env.OIL_ARTICLE_RESEND_KEY},connectionTimeout:10000,socketTimeout:20000});
-        const result=await smtp.sendMail({from:'Oil & Gas Editorial <receipts@updates.oilandgas.eu.com>',to:{address:r.authors?.[0]?.email||r.email},
+        const result=await smtp.sendMail({from:{name:'Oil & Gas Editorial',address:receiptAddress},to:{address:r.authors?.[0]?.email||r.email},
           headers:{'Resend-Idempotency-Key':'decision-'+r.reference},subject:'Editorial decision Â· '+r.reference,
           text:['Thank you for your submission. The editorial team has decided to decline it.',r.title,r.reference,r.declineReason,'Oil & Gas Editorial Team'].join('\n\n')});
         if(!result.accepted.length)throw Error('Delivery declined');

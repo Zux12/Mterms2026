@@ -2,6 +2,7 @@ const express = require('express');
 const mongoose = require('mongoose');
 const crypto = require('crypto');
 const mail = require('nodemailer');
+const receiptAddress = require('./receipt-address');
 const router = express.Router();
 const origins = new Set(['https://oilandgas.eu.com', 'https://www.oilandgas.eu.com']);
 const topics = new Set(['Measurement', 'Instrumentation & Control', 'Digitalisation', 'Reliability', 'Safety', 'Energy transition', 'Other']);
@@ -129,7 +130,7 @@ async function deliver() {
       try {
         const editor = job.kind === 'editor';
         const mailbox = process.env.OIL_CONTACT_MAILBOX;
-        const sender = editor ? mailbox : 'receipts@updates.oilandgas.eu.com';
+        const sender = editor ? mailbox : receiptAddress;
         const host = editor ? process.env.OIL_CONTACT_SMTP_HOST : 'smtp.resend.com';
         const user = editor ? mailbox : 'resend';
         const pass = editor ? process.env.OIL_CONTACT_PASSWORD : process.env.OIL_ARTICLE_RESEND_KEY;
