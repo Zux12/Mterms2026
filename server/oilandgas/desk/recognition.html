@@ -150,21 +150,21 @@
 <form id="certificate-issue"><label>Recognition selection<select name="selectionId" id="certificate-selection" required><option value="">Select an activated recognition</option></select></label>
 <label>Co-author name exactly as published<input name="authorName" maxlength="160" required placeholder="Use name exactly as shown in the publication byline"></label><button type="submit">Issue official recognition letter</button></form>
 <p id="certificate-result" role="status"></p><h3>Recently issued letters</h3><div id="certificate-list"></div></section>
-<section class="panel"><h2>Recognition letter engagement</h2>
-<p class="muted">The approved document format is now a one-page, justified A4 <strong>Letter of Recognition</strong> with the Oil &amp; Gas branding. For a letter linked from an email, tracking separates link requests from successfully loaded letter pages. Automated email scanners can request links; neither event proves the author read the message.</p>
+<section class="panel"><h2>Recognition email activity</h2>
+<p class="muted">Each new email can have its own Read the paper link. A paper request identifies the copy used. Forwarded copies and some email security scanners can also generate requests.</p>
 <div class="grid">
-<div class="card"><small>Total tracked link requests</small><h3 id="tracking-requests">0</h3></div>
-<div class="card"><small>Confirmed letter page loads</small><h3 id="tracking-views">0</h3></div>
-<div class="card"><small>Emails sent by WRRP</small><h3>0 — disabled</h3></div>
+<div class="card"><small>Paper link requests</small><h3 id="tracking-paper-requests">0</h3></div>
+<div class="card"><small>Letter link requests</small><h3 id="tracking-requests">0</h3></div>
+<div class="card"><small>Letter page loads</small><h3 id="tracking-views">0</h3></div>
 </div>
-<p><button type="button" class="secondary" id="tracking-refresh">Refresh letter activity</button></p>
-<p id="tracking-message" role="status">No email outreach is active. Test-only links can be generated for existing valid letters.</p>
+<p><button type="button" class="secondary" id="tracking-refresh">Refresh activity</button></p>
+<p id="tracking-message" role="status"></p>
 <div class="recognition-inline-5"><table class="recognition-inline-10"><thead>
-<tr><th class="recognition-inline-11">Author / Letter</th><th class="recognition-inline-11">Email status</th><th class="recognition-inline-11">Link requested</th><th class="recognition-inline-11">Letter loaded</th><th class="recognition-inline-11">Last activity</th></tr>
+<tr><th>Author / Message</th><th>Email status</th><th>Paper requests</th><th>First paper request (MYT)</th><th>Last paper request (MYT)</th><th>Letter requests</th><th>Letter loads</th><th>Last letter activity (MYT)</th></tr>
 </thead><tbody id="tracking-rows"></tbody></table></div>
 <form id="tracking-create" class="recognition-inline-12">
 <label>Existing issued letter ID<input name="letterId" required pattern="OG-WRS-[A-Z0-9-]{8,64}" maxlength="75" placeholder="OG-WRS-..."></label>
-<button type="submit" class="secondary">Generate private test tracking link — no email</button>
+<button type="submit" class="secondary">Generate private preview links</button>
 </form>
 <p id="tracking-link-result" role="status"></p>
 </section>
@@ -175,4 +175,4 @@
 <div id="integrity-monitor-items"></div>
 </section>
 <section class="panel"><h2>Recognition email design</h2><p class="muted">A short, premium HTML email layout using Oil &amp; Gas charcoal, orange and gold. Design preview only — author notification sending is still completely disabled.</p><p><a href="recognition-email-preview.html" target="_blank" rel="noopener noreferrer">Open branded email preview ↗</a></p></section><section class="panel"><h2>Email placeholder</h2><p id="notifications">Not connected.</p></section>
-</main><script defer src="recognition.js?v=20261118-1"></script></body></html>
+</main><script defer src="recognition.js?v=20261212-2"></script></body></html>

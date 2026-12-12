@@ -278,23 +278,24 @@ async function loadLetterTracking(){
  const body=$('tracking-rows');body.replaceChildren();
  try{
   const result=await api('letter-tracking');
-  let requested=0,loaded=0;
+  let paperRequests=0,requested=0,loaded=0;
   for(const item of result.items){
-   requested+=item.linkRequests||0;loaded+=item.letterLoads||0;
+   paperRequests+=item.paperRequests||0;requested+=item.linkRequests||0;loaded+=item.letterLoads||0;
    const row=document.createElement('tr');
-   const vals=[(item.authorName||'Author')+' · '+item.letterId,
-    item.emailStatus||'disabled',
-    String(item.linkRequests||0),
-    String(item.letterLoads||0),
-    formatTrackingDate(item.lastLetterLoadAt||item.lastLinkRequestAt)];
+   const lastLetterActivity=[item.lastLetterLoadAt,item.lastLinkRequestAt].filter(Boolean).sort().pop();
+   const vals=[[item.authorName||'Author',item.letterId,item.messageRef].filter(Boolean).join(' · '),
+    item.emailStatus||'disabled',item.paperRequests??'—',
+    formatTrackingDate(item.firstPaperRequestAt),formatTrackingDate(item.lastPaperRequestAt),
+    item.linkRequests??'—',item.letterLoads??'—',formatTrackingDate(lastLetterActivity)];
    vals.forEach(v=>{const td=document.createElement('td');td.style.padding='10px';td.style.borderBottom='1px solid #eee';td.textContent=v;row.append(td)});
    body.append(row);
   }
+  $('tracking-paper-requests').textContent=paperRequests;
   $('tracking-requests').textContent=requested;
   $('tracking-views').textContent=loaded;
   $('tracking-message').textContent=result.items.length?
-   'Tracked records: '+result.items.length+'. Link requests may include automated security scans; page loads are not proof of human reading.':
-   'No tracked letters yet. Recognition emails remain disabled.';
+   'Showing the latest '+result.items.length+' tracked messages or previews. Totals cover the rows shown.':
+   'No tracked messages or previews yet.';
  }catch(err){$('tracking-message').textContent=err.message}
 }
 $('tracking-refresh').onclick=loadLetterTracking;
@@ -303,9 +304,12 @@ $('tracking-create').onsubmit=async e=>{e.preventDefault();
  try{
   const data=Object.fromEntries(new FormData(e.target).entries());
   const created=await api('letter-link/create',data);
-  result.replaceChildren(document.createTextNode('Private preview link created (not emailed): '));
-  const link=document.createElement('a');link.href=created.url;link.textContent='Open tracked A4 letter';
-  link.target='_blank';link.rel='noopener noreferrer';result.append(link);
+  result.replaceChildren(document.createTextNode('Private preview links (unsent) '));
+  for(const [url,label] of [[created.url,'View recognition letter'],[created.paperUrl,'Read the paper']]){
+   if(!url)continue;
+   const link=document.createElement('a');link.href=url;link.textContent=label;
+   link.target='_blank';link.rel='noopener noreferrer';result.append(' · ',link);
+  }
   await loadLetterTracking();
  }catch(err){result.textContent=err.message}
 };

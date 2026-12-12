@@ -1,5 +1,6 @@
 'use strict';
 
+const {paperLink} = require('./recognition-paper-link');
 const PAPER = 'Parameter Optimization of a Sludge Drying Plant for Processing Capability Improvement';
 const SOURCE = 'https://doi.org/10.1109/CCSII.2012.6470467';
 const CATEGORY = 'Research Editor’s Pick of the Week';
@@ -68,9 +69,10 @@ async function makeMail(index, token, createdAt) {
   const {FROM,TO}=require('./recognition-resend-owner-test');
   if(TO !== OWNER) throw new Error('Owner mailbox mismatch');
   const name=AUTHORS[index][1];
+  const readPaper=paperLink(token,SOURCE).url;
   const subject=CATEGORY+' | '+name;
-  const text=`Dear ${name},\n\nCongratulations to you and your co-authors. Your paper has been selected as ${CATEGORY}.\n\n${PAPER}\n\nYour personalised A4 Letter of Recognition is attached.\nRead the paper: ${SOURCE}\n\nOil & Gas Editorial Team`;
-  const html=`<div style="max-width:610px;margin:22px auto;background:white;color:#24302b;font:16px/1.65 Arial,sans-serif"><div style="padding:22px 28px;color:white;background:#24352e;font:bold 32px Georgia,serif">oil &amp; gas<span style="color:#f47724">.</span></div><div style="padding:18px 28px"><p>Dear ${name},</p><p>Congratulations to you and your co-authors. Your paper has been selected as ${CATEGORY}.</p><p style="border-left:4px solid #b9934a;background:#fbf7eb;padding:16px;font:bold 19px Georgia,serif">${PAPER}</p><p>Your personalised A4 Letter of Recognition is attached.</p><p><a href="${SOURCE}">Read the paper</a></p><p>Oil &amp; Gas Editorial Team</p></div></div>`;
+  const text=`Dear ${name},\n\nCongratulations to you and your co-authors. Your paper has been selected as ${CATEGORY}.\n\n${PAPER}\n\nYour personalised A4 Letter of Recognition is attached.\nRead the paper: ${readPaper}\n\nOil & Gas Editorial Team`;
+  const html=`<div style="max-width:610px;margin:22px auto;background:white;color:#24302b;font:16px/1.65 Arial,sans-serif"><div style="padding:22px 28px;color:white;background:#24352e;font:bold 32px Georgia,serif">oil &amp; gas<span style="color:#f47724">.</span></div><div style="padding:18px 28px"><p>Dear ${name},</p><p>Congratulations to you and your co-authors. Your paper has been selected as ${CATEGORY}.</p><p style="border-left:4px solid #b9934a;background:#fbf7eb;padding:16px;font:bold 19px Georgia,serif">${PAPER}</p><p>Your personalised A4 Letter of Recognition is attached.</p><p><a href="${readPaper}">Read the paper</a></p><p>Oil &amp; Gas Editorial Team</p></div></div>`;
   const pdf=await makeLetter(index,token,createdAt);
   return {from:FROM,to:[OWNER],subject,html,text,
     attachments:[{filename:'Letter of Recognition.pdf',content:pdf.toString('base64')}]};
