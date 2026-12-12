@@ -5,6 +5,7 @@ const mongoose=require('mongoose');
 const crypto=require('crypto');
 const policy=require('./recognition-policy');
 const selector=require('./recognition-selector');
+const {paperLink,indexPaperLinks,redirectToPaper}=require('./recognition-paper-link');
 const fullText=require('./recognition-evidence');
 const adminAlert=require('./recognition-admin-alert');
 const deterministic=require('./recognition-rules');
@@ -229,6 +230,9 @@ publicRouter.get('/owner-letter-check/:token',letterNoStore,async(req,res,next)=
   projection:{authorIndex:1}});
  if(!record||!Number.isInteger(record.authorIndex)||!proof.AUTHORS[record.authorIndex])return res.sendStatus(404);
  return res.type('html').send(proof.verificationPage(record.authorIndex));
+}catch(e){next(e);}});
+publicRouter.get('/read-paper/:token',letterNoStore,async(req,res,next)=>{try{
+ return await redirectToPaper(db().collection('recognition_letter_links'),req,res);
 }catch(e){next(e);}});
 publicRouter.get('/letter-link/:token',letterNoStore,async(req,res,next)=>{try{
  const token=req.params.token||'';
@@ -1164,11 +1168,21 @@ adminRouter.post('/letter-link/create',async(req,res,next)=>{try{
  if(!cert)return res.status(404).json({error:'No valid recognition letter was issued'});
  const token=crypto.randomBytes(32).toString('hex');
  const id=tokenDigest(token),now=new Date();
- await db().collection('recognition_letter_links').insertOne({_id:id,letterId,
-  authorName:cert.authorName,selectionId:cert.selectionId,status:'enabled',
-  createdAt:now,mode:'unsent-preview',emailStatus:'disabled',
-  linkRequests:0,letterLoads:0});
- res.set('Cache-Control','no-store').json({ok:true,
+ const links=db().collection('recognition_letter_links');
+ const selection=await db().collection('recognition_selections').findOne({_id:cert.selectionId},
+  {projection:{source:1,reference:1}});
+ let source=selection?.source;
+ if(!policy.validHttpsUrl(source)&&selection?.reference){
+  const publication=await db().collection('publications').findOne({reference:selection.reference,status:'published'},
+   {projection:{source:1}});
+  source=publication?.source;
+ }
+ const paper=policy.validHttpsUrl(source)?paperLink(token,source):null;
+ if(paper)await indexPaperLinks(links);
+ await links.insertOne({_id:id,letterId,authorName:cert.authorName,selectionId:cert.selectionId,status:'enabled',
+  createdAt:now,mode:'unsent-preview',emailStatus:'Unsent preview',messageRef:id.slice(0,12),
+  linkRequests:0,letterLoads:0,...paper?.fields});
+ res.set('Cache-Control','no-store').json({ok:true,paperUrl:paper?.url||null,
   url:'https://mterm2026-559f9bf571b5.herokuapp.com/api/oilandgas/recognition/letter-link/'+token,
   warning:'Private preview link only. No email has been sent. Share only with the intended recipient.'});
 }catch(e){next(e);}});
@@ -1176,7 +1190,8 @@ adminRouter.get('/letter-tracking',async(req,res,next)=>{try{
  const rows=await db().collection('recognition_letter_links').find({},
   {projection:{_id:0,letterId:1,authorName:1,selectionId:1,status:1,
    createdAt:1,mode:1,emailStatus:1,linkRequests:1,letterLoads:1,
-   firstLinkRequestAt:1,lastLinkRequestAt:1,firstLetterLoadAt:1,lastLetterLoadAt:1}})
+   firstLinkRequestAt:1,lastLinkRequestAt:1,firstLetterLoadAt:1,lastLetterLoadAt:1,
+   messageRef:1,paperRequests:1,firstPaperRequestAt:1,lastPaperRequestAt:1}})
   .sort({createdAt:-1}).limit(100).toArray();
  res.set('Cache-Control','private, no-store').json({emailEnabled:false,items:rows,
   interpretation:'Link requested may be an email security scanner. Letter page loaded is not proof of human reading; neither establishes email open or download.'});
