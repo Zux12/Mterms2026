@@ -378,3 +378,40 @@ test('private release smoke acceptance is bounded by exact verified release and 
  assert.ok(y.slice(cleanup).includes('if: always()'));
  assert.ok(y.slice(cleanup).includes('"$RUNNER_TEMP/jalan-pilot-verified-release.json"'));
 });
+
+test('both private smoke clients load credentials only from approved app UUID',async()=>{
+ const {loadSmokeTarget}=require('./assert-heroku-private-git-target-readonly');
+ const app=require('./audit-heroku-retention-metadata-readonly').APPS.find(a=>a.role==='private');
+ const fs=require('node:fs'),path=require('node:path');
+ const live={id:app.id,name:app.name,web_url:'https://jalan-kl-private-pilot-fixture.herokuapp.com/'};
+ const key='synthetic-readonly-key-0123456789',password='p'.repeat(32),token='t'.repeat(32);
+ const calls=[];
+ const fixture=({wrongNameId=false,changedOrigin=false,invalidOrigin=false}={})=>async(url,opts)=>{
+  calls.push({url,opts});
+  if(url.endsWith('/config-vars'))return {status:200,json:async()=>({JALAN_PILOT_ACCESS_PASSWORD:password,JALAN_PREVIEW_TOKEN:token})};
+  const byName=url.endsWith('/'+app.name);
+  const changed=changedOrigin&&calls.some(c=>c.url.endsWith('/config-vars'));
+  return {status:200,json:async()=>({...live,...(wrongNameId&&byName?{id:'wrong-id'}:{}),
+   ...(changed?{web_url:'https://jalan-kl-private-pilot-other.herokuapp.com/'}:{}),
+   ...(invalidOrigin?{web_url:'https://jalan-kl-private-pilot-fixture.herokuapp.com:8443/'}:{})})};
+ };
+ const target=await loadSmokeTarget({fetcher:fixture(),key});
+ assert.equal(target.origin.origin,new URL(live.web_url).origin);
+ assert.equal(target.password,password);assert.equal(target.token,token);
+ assert.equal(calls.length,5);
+ assert.equal(calls.filter(c=>c.url.endsWith('/config-vars'))[0].url,'https://api.heroku.com/apps/'+app.id+'/config-vars');
+ assert.ok(calls.every(c=>c.opts.method==='GET'&&c.opts.redirect==='error'&&c.url.startsWith('https://api.heroku.com/apps/')));
+ calls.length=0;
+ await assert.rejects(loadSmokeTarget({fetcher:fixture({wrongNameId:true}),key}),/identity-mismatch/);
+ assert.ok(calls.every(c=>!c.url.endsWith('/config-vars')));
+ calls.length=0;
+ await assert.rejects(loadSmokeTarget({fetcher:fixture({invalidOrigin:true}),key}),/domain-invalid/);
+ assert.ok(calls.every(c=>!c.url.endsWith('/config-vars')));
+ calls.length=0;
+ await assert.rejects(loadSmokeTarget({fetcher:fixture({changedOrigin:true}),key}),/origin-changed/);
+ for(const name of ['smoke-heroku-private-pilot.js','smoke-heroku-private-mobile.js']){
+  const source=fs.readFileSync(path.join(__dirname,name),'utf8');
+  assert.ok(source.includes('await loadSmokeTarget()'));
+  assert.doesNotMatch(source,/api\.heroku\.com\/apps\//);
+ }
+});

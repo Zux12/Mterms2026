@@ -1,19 +1,21 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const {audit,requireEnabledForCodePromotion,mayRunLegacyCoordinateGet}=require('./audit-private-heroku-router-privacy-readonly');
+const PRIVATE=require('./audit-heroku-retention-metadata-readonly').APPS.find(a=>a.role==='private');
+const root='/apps/'+PRIVATE.id;
 const key='K'.repeat(32);
-function fixture({enabled=true,featureStatus=200,drains=1,appName='jalan-kl-private-pilot'}={}){
+function fixture({enabled=true,featureStatus=200,drains=1,appName='jalan-kl-private-pilot',appId=PRIVATE.id}={}){
  const calls=[],output=[];
  const fetcher=async(url,opts)=>{
   const path=new URL(url).pathname;
   calls.push({path,method:opts.method,body:opts.body});
   if(opts.method!=='GET'||opts.body!==undefined)throw Error('unexpected-heroku-mutation');
   let status=200,data;
-  if(path==='/apps/jalan-kl-private-pilot')data={name:appName,id:'test-pilot-id'};
-  else if(path==='/apps/jalan-kl-private-pilot/features/http-router-no-log-query'){
+  if(path===root)data={name:appName,id:appId};
+  else if(path===root+'/features/http-router-no-log-query'){
    if(featureStatus===404)status=404;
    else data={name:'http-router-no-log-query',enabled};
-  }else if(path==='/apps/jalan-kl-private-pilot/log-drains'){
+  }else if(path===root+'/log-drains'){
    data=Array.from({length:drains},(_,i)=>({url:'https://private-sink-'+i+'.invalid',token:'TEST_SECRET_'+i}));
   }else throw Error('Unexpected API path '+path);
   return {status,ok:status===200,json:async()=>data};
@@ -56,4 +58,10 @@ test('legacy URL-coordinate smoke is blocked unless private router redaction is 
   assert.equal(mayRunLegacyCoordinateGet({state}),false);
  assert.equal(mayRunLegacyCoordinateGet(null),false);
  assert.equal(mayRunLegacyCoordinateGet({state:'enabled'}),true);
+});
+
+test('same name with wrong immutable ID cannot authorize legacy coordinate GET',async()=>{
+ const f=fixture({appId:'different-app-id'});
+ await assert.rejects(audit({fetcher:f.fetcher,key,log:()=>{}}),/identity/);
+ assert.deepEqual(f.calls.map(c=>c.path),[root]);
 });

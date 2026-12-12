@@ -1,6 +1,8 @@
 'use strict';
 // Exact dedicated private-pilot Heroku app only. GET-only metadata inspection.
 // No route queries, log records, config values, coordinates, mutation or secrets output.
+const {APPS}=require('./audit-heroku-retention-metadata-readonly');
+const PRIVATE=APPS.find(app=>app.role==='private');
 const APP='jalan-kl-private-pilot',FEATURE='http-router-no-log-query';
 async function audit({fetcher=fetch,key=process.env.HEROKU_API_KEY,log=console.log}={}){
  if(typeof key!=='string'||key.length<16)throw Error('missing-heroku-api-key');
@@ -12,10 +14,12 @@ async function audit({fetcher=fetch,key=process.env.HEROKU_API_KEY,log=console.l
   if(!response.ok)throw Error('heroku-private-router-audit-http-'+response.status);
   return response.json();
  };
- const app=await get('/apps/'+APP);
- if(app?.name!==APP||!app?.id)throw Error('unexpected-heroku-pilot-identity');
- const feature=await get('/apps/'+APP+'/features/'+FEATURE,true);
- const drains=await get('/apps/'+APP+'/log-drains');
+ if(!PRIVATE?.id||PRIVATE.name!==APP)throw Error('unexpected-heroku-pilot-identity');
+ const path='/apps/'+encodeURIComponent(PRIVATE.id);
+ const app=await get(path);
+ if(app?.name!==APP||app?.id!==PRIVATE.id)throw Error('unexpected-heroku-pilot-identity');
+ const feature=await get(path+'/features/'+FEATURE,true);
+ const drains=await get(path+'/log-drains');
  if(!Array.isArray(drains))throw Error('malformed-log-drain-inventory');
  const state=feature===null?'unavailable':
   feature?.name===FEATURE&&typeof feature.enabled==='boolean'?

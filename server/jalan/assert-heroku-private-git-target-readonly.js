@@ -74,4 +74,30 @@ if(require.main===module){
   process.exitCode=1;
  });
 }
-module.exports={verify,verifyPrePush};
+// Load credentials only for the immutable, owner-approved app. A name alone
+// is not sufficient even in validation-only mode. Refuse changed origins
+// between identity and config reads. This helper does not contact the pilot.
+async function loadSmokeTarget({fetcher=fetch,key=process.env.HEROKU_API_KEY}={}){
+ const canonical=app=>{
+  let url;
+  try{url=new URL(app.web_url);}catch(_){throw Error('private-smoke-domain-invalid');}
+  if(url.protocol!=='https:'||url.username||url.password||url.port||
+     url.search||url.hash||url.pathname!=='/'||
+     !/^[a-z0-9-]+\.herokuapp\.com$/.test(url.hostname))
+   throw Error('private-smoke-domain-invalid');
+  return url;
+ };
+ const before=canonical(await verify({fetcher,key}));
+ const response=await fetcher('https://api.heroku.com/apps/'+encodeURIComponent(PRIVATE.id)+'/config-vars',{
+  method:'GET',headers:{Authorization:'Bearer '+key,Accept:'application/vnd.heroku+json; version=3'},
+  redirect:'error',signal:AbortSignal.timeout(15000)});
+ if(!response||response.status!==200)throw Error('private-smoke-config-unavailable');
+ const config=await response.json();
+ const password=config?.JALAN_PILOT_ACCESS_PASSWORD,token=config?.JALAN_PREVIEW_TOKEN;
+ if(typeof password!=='string'||password.length<32||typeof token!=='string'||token.length<32||password===token)
+  throw Error('private-smoke-auth-unavailable');
+ const after=canonical(await verify({fetcher,key}));
+ if(before.origin!==after.origin)throw Error('private-smoke-origin-changed');
+ return {origin:after,password,token};
+}
+module.exports={verify,verifyPrePush,loadSmokeTarget};
