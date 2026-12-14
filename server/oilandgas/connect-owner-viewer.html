@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Owner names directory</title>
+<style>
+:root{color-scheme:light;--ink:#172b3a;--muted:#647584;--line:#dfe7ec;--soft:#f4f7f9;--teal:#007f78;--teal-dark:#006a64;--navy:#17394b;--focus:#008d84}
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6f8;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:14px;line-height:1.45}
+button,input,select{font:inherit}
+button,select{cursor:pointer}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,.table-scroll:focus-visible{outline:3px solid #65c9bd;outline-offset:3px}
+.page{max-width:1540px;margin:0 auto;padding:32px 28px 22px}
+.masthead{display:flex;justify-content:space-between;gap:24px;align-items:flex-start;margin-bottom:22px}
+.brand{font-size:11px;letter-spacing:.16em;font-weight:750;color:var(--teal);margin:0 0 7px}
+h1{font-size:clamp(28px,3vw,38px);line-height:1.13;letter-spacing:-.035em;margin:0 0 10px;font-weight:750}
+.intro{color:var(--muted);max-width:720px;margin:0;font-size:14px}
+.snapshot{text-align:right;flex-shrink:0;max-width:290px}
+.snapshot-label{display:inline-flex;align-items:center;gap:7px;border:1px solid #bedbd5;background:#e8f4f0;color:#236859;border-radius:30px;padding:5px 11px;font-size:11px;font-weight:700;letter-spacing:.025em}
+.snapshot-label:before{content:"";width:6px;height:6px;border-radius:50%;background:#338675}
+.snapshot-date{margin:9px 0 0;font-size:12px;color:var(--muted)}
+.snapshot-date strong{font-weight:600;color:#314c5d;display:block;margin-top:2px}
+.directory{background:#fff;border:1px solid var(--line);border-radius:15px;box-shadow:0 4px 18px #17394b06;overflow:hidden}
+.toolbar{padding:20px 22px 17px;background:#fff;display:grid;grid-template-columns:minmax(280px,1.65fr) minmax(160px,1fr) minmax(155px,.85fr) minmax(135px,.7fr) auto;gap:12px;align-items:end;border-bottom:1px solid var(--line)}
+.field label{display:block;font-size:11px;font-weight:700;color:#4a6171;margin:0 0 6px;letter-spacing:.025em}
+.field input,.field select{width:100%;height:41px;border:1px solid #cdd9e1;background:#fff;color:var(--ink);border-radius:7px;padding:0 11px}
+.field input::placeholder{color:#82929e}
+.field input:focus,.field select:focus{border-color:var(--focus)}
+.search-wrap{position:relative}
+.search-wrap:before{content:"";position:absolute;width:10px;height:10px;border:1.7px solid #6e8493;border-radius:50%;left:13px;top:12px;pointer-events:none}
+.search-wrap:after{content:"";position:absolute;width:6px;height:1.7px;background:#6e8493;transform:rotate(45deg);left:22px;top:24px;pointer-events:none}
+.search-wrap input{padding-left:36px}
+.clear-button{height:41px;padding:0 12px;border:1px solid #cdd9e1;background:#f9fbfc;border-radius:7px;color:#385467;font-weight:600;white-space:nowrap}
+.clear-button:hover{background:#edf3f6}
+.clear-button:disabled{opacity:.43}
+.results-bar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 22px;background:#fbfcfd;border-bottom:1px solid var(--line);min-height:50px}
+.result-count{font-size:13px;color:#536b7c}
+.result-count strong{font-weight:750;color:var(--navy)}
+.result-note{font-size:11px;color:#728492;white-space:nowrap}
+.table-scroll{width:100%;max-height:66vh;min-height:310px;overflow:auto;overscroll-behavior:contain;scrollbar-color:#bdcdd5 #f6f8fa}
+table{width:100%;min-width:1190px;border-collapse:separate;border-spacing:0;table-layout:fixed}
+th{position:sticky;top:0;z-index:2;text-align:left;padding:12px 15px;background:#edf3f6;color:#486171;font-size:10px;letter-spacing:.055em;text-transform:uppercase;font-weight:750;border-bottom:1px solid #d6e1e7;box-shadow:0 1px 0 #ffffff80}
+td{padding:12px 15px;border-bottom:1px solid #e9eef2;vertical-align:top;background:#fff;word-break:break-word}
+tr:nth-child(even) td{background:#fcfdfe}
+tr:hover td{background:#f2f9f7}
+th:first-child,td:first-child{position:sticky;left:0}
+th:first-child{z-index:3;box-shadow:1px 0 0 #dce6ec,0 1px 0 #ffffff80}
+td:first-child{z-index:1;box-shadow:1px 0 0 #edf1f4}
+.col-name{width:200px}
+.col-company{width:180px}
+.col-role{width:285px}
+.col-class{width:160px}
+.col-email{width:250px}
+.col-checked{width:115px}
+.name{font-weight:700;color:#183c4c;font-size:13px;line-height:1.4}
+.record-number{font-size:10px;color:#8b9aa4;margin-top:5px;font-variant-numeric:tabular-nums}
+.company{font-size:12px;color:#3d5667;line-height:1.5}
+.role{font-size:12px;color:#263f50;line-height:1.45}
+.discipline{font-size:11px;color:#567485;margin-top:5px}
+.source-date{font-size:10px;color:#7d8d99;margin-top:5px}
+.classification{display:inline-block;border-radius:4px;padding:3px 6px;background:#edf1f5;color:#596c7a;font-size:10px;font-weight:650;line-height:1.45}
+.classification.core{background:#e5f3ee;color:#24725e}
+.classification.related{background:#e7f0f9;color:#3a668f}
+.classification.review{background:#faf1dd;color:#8a6c28}
+.status{font-size:10px;color:#85919a;margin-top:6px;line-height:1.4}
+.email-row{display:flex;align-items:flex-start;gap:8px}
+.email{font-size:11px;color:#355b6c;line-height:1.6;overflow-wrap:anywhere;flex:1;user-select:text}
+.copy{flex-shrink:0;border:1px solid #dce6eb;background:#fff;color:#6a808d;border-radius:4px;padding:2px 5px;font-size:10px;line-height:1.5;margin-top:-1px}
+.copy:hover{border-color:#96bdb5;color:var(--teal);background:#f3faf7}
+.checked{font-size:11px;color:#6a7f8c;white-space:normal}
+.empty{padding:65px 24px;text-align:center;color:#728593}
+.empty strong{font-size:17px;display:block;color:#385567;margin-bottom:8px}
+.empty p{margin:0 auto;max-width:410px;font-size:13px}
+.pagination{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:15px 22px;border-top:1px solid var(--line);background:#fff}
+.page-size{display:flex;align-items:center;gap:8px;color:#667d8c;font-size:12px}
+.page-size select{height:32px;border:1px solid #d4e0e6;border-radius:5px;background:#fff;padding:0 9px;color:#314d5d}
+.page-nav{display:flex;align-items:center;gap:8px}
+.page-nav button{height:33px;border:1px solid #d3e0e6;border-radius:6px;padding:0 12px;background:#fff;color:#416073;font-size:12px;font-weight:600}
+.page-nav button:hover:not(:disabled){background:#eff7f4;border-color:#a6c9be;color:var(--teal-dark)}
+.page-nav button:disabled{opacity:.35}
+.page-position{min-width:96px;text-align:center;color:#6b8190;font-size:12px;font-variant-numeric:tabular-nums}
+.footer{display:flex;align-items:flex-start;justify-content:space-between;gap:22px;margin-top:16px;padding:0 2px;color:#778b98;font-size:11px}
+.footer p{margin:0;max-width:790px}
+details{max-width:490px;flex-shrink:0;font-size:11px}
+summary{cursor:pointer;list-style-position:inside;color:#6b8290;white-space:nowrap;text-align:right}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 14px;margin:10px 0 0;background:#fff;border:1px solid var(--line);padding:12px;border-radius:6px}
+dt{color:#7b8c98}
+dd{margin:0;text-align:right;color:#4d6575;overflow-wrap:anywhere}
+#snapshot-revision{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:20;padding:10px 16px;border:1px solid #305d63;background:#173d49;color:#fff;border-radius:8px;box-shadow:0 6px 24px #132e3c22;font-size:12px;max-width:calc(100vw - 32px);text-align:center}
+.notice{padding:12px 20px;border-bottom:1px solid #e5d9ba;background:#fff8e9;color:#7b6334;font-size:13px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+[hidden]{display:none!important}
+@media(max-width:1150px){.toolbar{grid-template-columns:minmax(250px,1.5fr) 1fr 1fr}.field-sort{grid-column:1/2}.clear-button{justify-self:start}.snapshot{max-width:230px}.footer{flex-direction:column}summary{text-align:left}.footer details{max-width:100%}}
+@media(max-width:700px){.page{padding:21px 12px 16px}.masthead{display:block;margin-bottom:18px}.brand{font-size:10px}.intro{font-size:12px;line-height:1.6}.snapshot{text-align:left;max-width:none;margin-top:14px;display:flex;align-items:center;gap:12px}.snapshot-date{font-size:10px;margin:0}.snapshot-date strong{display:inline;margin-left:3px;font-size:10px}.snapshot-label{font-size:10px;white-space:nowrap}.directory{border-radius:10px}.toolbar{padding:15px 13px;grid-template-columns:1fr 1fr;gap:11px}.field-search{grid-column:1/-1}.field-sort{grid-column:auto}.clear-button{width:100%;justify-self:stretch}.field input,.field select{font-size:12px;padding-right:7px}.results-bar{padding:10px 13px;gap:8px}.result-count{font-size:12px}.result-note{font-size:10px}.table-scroll{max-height:62vh;min-height:280px}th,td{padding-left:12px;padding-right:12px}.col-name{width:165px}.col-company{width:170px}.pagination{padding:12px 13px;gap:8px;flex-wrap:wrap}.page-nav{gap:5px}.page-nav button{padding:0 9px}.page-position{min-width:75px;font-size:11px}.footer{font-size:10px;margin-top:13px;gap:10px}}
+@media(prefers-reduced-motion:no-preference){button,input,select{transition:background-color .12s,border-color .12s}}
+@media print{body{background:#fff}.page{max-width:none;padding:0}.toolbar,.pagination,.copy,details,.toast,.result-note{display:none!important}.masthead{margin-bottom:15px}.directory{border-radius:0;box-shadow:none}.table-scroll{max-height:none;overflow:visible}.col-name{width:15%}.col-company{width:15%}.col-role{width:25%}.col-class{width:13%}.col-email{width:23%}.col-checked{width:9%}table{min-width:0;font-size:9px}th,td,th:first-child,td:first-child{position:static;padding:7px;box-shadow:none}.name,.role,.company{font-size:9px}.email,.classification,.discipline,.source-date,.status,.checked{font-size:8px}.footer{font-size:9px}}
+.owner-actions{display:flex;justify-content:flex-end;gap:10px;margin:-4px 0 14px}.owner-actions form{margin:0}.owner-actions button{font:600 12px system-ui,sans-serif;color:#245c53;background:white;border:1px solid #c6d7d3;border-radius:7px;padding:9px 13px;cursor:pointer}.owner-actions button:hover{background:#e8f4f0}.owner-actions button:focus-visible{outline:2px solid #236c5c;outline-offset:2px}
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="masthead">
+    <div>
+      <p class="brand">OIL &amp; GAS CONNECT</p>
+      <h1>Owner names directory</h1>
+      <p class="intro">Search your private email-linked records. One person may have more than one record.</p>
+    </div>
+    <div class="snapshot">
+      <span class="snapshot-label">Private snapshot</span>
+      <p class="snapshot-date">Source updated<strong id="verified-date">—</strong></p>
+    </div>
+  </header>
+  <div class="owner-actions"><button type="button" id="refresh-directory">Refresh directory</button><form method="post" action="/connect-admin/logout"><button type="submit">Sign out</button></form></div>
+  <section class="directory" aria-label="Saved names directory">
+    <noscript><div class="notice">JavaScript is needed to load and search the private directory.</div></noscript>
+    <div class="notice" id="load-error" role="alert" hidden></div>
+    <div class="toolbar">
+      <div class="field field-search">
+        <label for="search">Search records</label>
+        <div class="search-wrap"><input id="search" type="search" placeholder="Name, company, role, discipline or email" autocomplete="off" spellcheck="false" aria-describedby="search-help"></div>
+        <span class="sr-only" id="search-help">Search all text fields. Use several words to narrow the results, or quotation marks for an exact phrase.</span>
+      </div>
+      <div class="field">
+        <label for="company-filter">Company</label>
+        <select id="company-filter"><option value="">All companies</option></select>
+      </div>
+      <div class="field">
+        <label for="class-filter">Classification</label>
+        <select id="class-filter"><option value="">All classifications</option></select>
+      </div>
+      <div class="field field-sort">
+        <label for="sort">Sort by</label>
+        <select id="sort">
+          <option value="name-asc">Name · A–Z</option>
+          <option value="name-desc">Name · Z–A</option>
+          <option value="company-asc">Company · A–Z</option>
+          <option value="company-desc">Company · Z–A</option>
+        </select>
+      </div>
+      <button id="clear" class="clear-button" type="button" disabled>Clear filters</button>
+    </div>
+    <div class="results-bar">
+      <div class="result-count" id="result-count" aria-live="polite" aria-atomic="true">Loading snapshot…</div>
+      <span class="result-note">Email-linked records</span>
+    </div>
+    <div class="table-scroll" id="table-scroll" tabindex="0" aria-label="Directory table. Scroll horizontally to see all columns.">
+      <table id="directory-table">
+        <caption class="sr-only">Saved email-linked records, filtered and sorted by the controls above.</caption>
+        <colgroup><col class="col-name"><col class="col-company"><col class="col-role"><col class="col-class"><col class="col-email"><col class="col-checked"></colgroup>
+        <thead><tr>
+          <th scope="col" id="name-heading" aria-sort="ascending">Name</th>
+          <th scope="col" id="company-heading" aria-sort="none">Company</th>
+          <th scope="col">Role / discipline</th>
+          <th scope="col">Classification</th>
+          <th scope="col">Email</th>
+          <th scope="col">Last checked</th>
+        </tr></thead>
+        <tbody id="records"></tbody>
+      </table>
+      <div class="empty" id="empty" hidden><strong>No matching records</strong><p>Try a shorter name, another search term, or clear the filters.</p></div>
+    </div>
+    <nav class="pagination" aria-label="Directory pages">
+      <div class="page-size"><label for="page-size">Rows per page</label><select id="page-size"><option value="50">50</option><option value="100">100</option><option value="250">250</option></select></div>
+      <div class="page-nav">
+        <button type="button" id="previous" aria-label="Previous page">Previous</button>
+        <span id="page-position" class="page-position">Page 1 of 1</span>
+        <button type="button" id="next" aria-label="Next page">Next</button>
+      </div>
+    </nav>
+  </section>
+  <footer class="footer">
+    <p>This directory shows the latest saved snapshot. Roles reflect the available evidence and may be historical; a source date is shown where available. Refresh to load the latest completed update.</p>
+    <details>
+      <summary>Snapshot information</summary>
+      <dl>
+        <dt>Email-linked records</dt><dd id="snapshot-count">—</dd>
+        <dt>Source updated</dt><dd id="snapshot-verified">—</dd>
+        <dt>Snapshot refreshed</dt><dd id="snapshot-generated">—</dd>
+        <dt>Source revision</dt><dd id="snapshot-revision">—</dd>
+      </dl>
+    </details>
+  </footer>
+</main>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<script>
+(async function () {
+  "use strict";
+  const byId = function (id) { return document.getElementById(id); };
+  const fields = ["id","name","company","role","discipline","classification","email","status","lastChecked","roleSourceDate"];
+  const text = function (value) { return typeof value === "string" ? value : typeof value === "number" ? String(value) : ""; };
+  const fold = function (value) { return text(value).normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase(); };
+  const collator = new Intl.Collator("en", {sensitivity:"base",numeric:true});
+  const number = function (value) { return new Intl.NumberFormat("en").format(value); };
+  const dateFormat = new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"Asia/Kuala_Lumpur"});
+  const timeFormat = new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit",hour12:true,timeZone:"Asia/Kuala_Lumpur"});
+  function snapshotTime(value) {
+    const raw=text(value), date=new Date(raw);
+    return raw && Number.isFinite(date.getTime()) ? timeFormat.format(date)+" MYT" : raw || "Not recorded";
+  }
+  function sourceDate(value) {
+    const raw=text(value);
+    if (!raw) return "";
+    if (/^\d{4}$/.test(raw)) return raw;
+    if (/^\d{4}-\d{2}$/.test(raw)) {
+      const date=new Date(raw+"-01T12:00:00Z");
+      return Number.isFinite(date.getTime()) ? new Intl.DateTimeFormat("en-GB",{month:"short",year:"numeric",timeZone:"UTC"}).format(date) : raw;
+    }
+    const date=new Date(/^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw+"T12:00:00Z" : raw);
+    return Number.isFinite(date.getTime()) ? dateFormat.format(date) : raw;
+  }
+  function el(tag,className,value) {
+    const node=document.createElement(tag);
+    if (className) node.className=className;
+    if (value !== undefined) node.textContent=value;
+    return node;
+  }
+  function classTone(value) {
+    if (value==="Core I&C") return " core";
+    if (value==="I&C-Related") return " related";
+    if (value==="Needs role verification") return " review";
+    return "";
+  }
+  byId("refresh-directory").addEventListener("click",function () { window.location.reload(); });
+  let rows, metadata;
+  try {
+    const response=await fetch("/connect-admin/api/directory",{credentials:"same-origin",cache:"no-store",headers:{Accept:"application/json"},redirect:"error"});
+    if (response.status===401) { window.location.replace("/connect-admin/login");return; }
+    if (!response.ok) throw new Error("Snapshot unavailable");
+    const payload=await response.json();
+    const input=payload.rows;
+    metadata=payload.metadata;
+    if (!Array.isArray(input) || !metadata || typeof metadata!=="object" || Array.isArray(metadata)) throw new Error("Invalid snapshot structure");
+    rows=input.map(function (inputRow,index) {
+      const row={};
+      fields.forEach(function (key) { row[key]=text(inputRow && inputRow[key]); });
+      row.sequence=index+1;
+      row.search=fields.map(function (key) { return fold(row[key]); }).join("\n");
+      return row;
+    });
+  } catch (error) {
+    byId("load-error").textContent="The private directory is temporarily unavailable. Please refresh in a moment.";
+    byId("load-error").hidden=false;
+    byId("result-count").textContent="Snapshot unavailable";
+    byId("previous").disabled=true;
+    byId("next").disabled=true;
+    return;
+  }
+  byId("verified-date").textContent=snapshotTime(metadata.sourceCommittedAt);
+  byId("snapshot-verified").textContent=snapshotTime(metadata.sourceCommittedAt);
+  byId("snapshot-generated").textContent=snapshotTime(metadata.generatedAt);
+  byId("snapshot-count").textContent=number(rows.length);
+  byId("snapshot-revision").textContent=text(metadata.sourceRevision) || "Not recorded";
+  const companies=Array.from(new Set(rows.map(function (row) { return row.company; }))).sort(collator.compare);
+  const classifications=Array.from(new Set(rows.map(function (row) { return row.classification; }))).sort(collator.compare);
+  function addOptions(id,values,blankLabel) {
+    const counts=new Map();
+    rows.forEach(function (row) {
+      const value=id==="company-filter" ? row.company : row.classification;
+      counts.set(value,(counts.get(value)||0)+1);
+    });
+    const fragment=document.createDocumentFragment();
+    values.forEach(function (value,index) {
+      const option=el("option","",(value || blankLabel)+" ("+number(counts.get(value))+")");
+      option.value=String(index);
+      fragment.append(option);
+    });
+    byId(id).append(fragment);
+  }
+  addOptions("company-filter",companies,"Company not listed");
+  addOptions("class-filter",classifications,"Not classified");
+  let filtered=rows, currentPage=1, pageSize=50, searchTimer=0, toastTimer=0;
+  function showToast(message) {
+    clearTimeout(toastTimer);
+    const toast=byId("toast");
+    toast.textContent=message;
+    toast.hidden=false;
+    toastTimer=setTimeout(function () { toast.hidden=true; },2600);
+  }
+  async function copyEmail(value,node,button) {
+    try {
+      if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error("Clipboard unavailable");
+      await navigator.clipboard.writeText(value);
+      button.textContent="Copied";
+      showToast("Email copied");
+      setTimeout(function () { button.textContent="Copy"; },1500);
+    } catch (error) {
+      const selection=window.getSelection(), range=document.createRange();
+      range.selectNodeContents(node);
+      selection.removeAllRanges();
+      selection.addRange(range);
+      showToast("Email selected. Press Ctrl+C or ⌘C to copy.");
+    }
+  }
+  function rowElement(row,position) {
+    const tr=el("tr");
+    const nameCell=el("td");
+    nameCell.append(el("div","name",row.name || "—"),el("div","record-number","Record "+number(position)));
+    const companyCell=el("td");
+    companyCell.append(el("div","company",row.company || "—"));
+    const roleCell=el("td");
+    roleCell.append(el("div","role",row.role || "—"));
+    if (row.discipline) roleCell.append(el("div","discipline",row.discipline));
+    if (row.roleSourceDate) roleCell.append(el("div","source-date","Source: "+sourceDate(row.roleSourceDate)));
+    const classificationCell=el("td");
+    classificationCell.append(el("span","classification"+classTone(row.classification),row.classification || "—"));
+    if (row.status && row.status!==row.classification) classificationCell.append(el("div","status",row.status.replace(/_/g," ")));
+    const emailCell=el("td"), emailRow=el("div","email-row"), email=el("span","email",row.email || "—");
+    emailRow.append(email);
+    if (row.email) {
+      const copy=el("button","copy","Copy");
+      copy.type="button";
+      copy.setAttribute("aria-label","Copy email for "+(row.name || "this record"));
+      copy.addEventListener("click",function () { copyEmail(row.email,email,copy); });
+      emailRow.append(copy);
+    }
+    emailCell.append(emailRow);
+    const checkedCell=el("td","checked",sourceDate(row.lastChecked) || "—");
+    tr.append(nameCell,companyCell,roleCell,classificationCell,emailCell,checkedCell);
+    return tr;
+  }
+  function render() {
+    const total=filtered.length, pages=Math.max(1,Math.ceil(total/pageSize));
+    currentPage=Math.min(currentPage,pages);
+    const start=(currentPage-1)*pageSize, end=Math.min(start+pageSize,total);
+    const fragment=document.createDocumentFragment();
+    filtered.slice(start,end).forEach(function (row,index) { fragment.append(rowElement(row,start+index+1)); });
+    byId("records").replaceChildren(fragment);
+    byId("directory-table").hidden=total===0;
+    byId("empty").hidden=total!==0;
+    const results=byId("result-count");
+    results.replaceChildren();
+    if (!total) {
+      results.append(el("strong","","0 matching records"),document.createTextNode(" · "+number(rows.length)+" total"));
+    } else {
+      results.append(el("strong","",number(start+1)+"–"+number(end)),document.createTextNode(" of "),el("strong","",number(total)),document.createTextNode(total===rows.length ? " records" : " matching records · "+number(rows.length)+" total"));
+    }
+    byId("page-position").textContent="Page "+number(currentPage)+" of "+number(pages);
+    byId("previous").disabled=currentPage<=1;
+    byId("next").disabled=currentPage>=pages;
+    byId("clear").disabled=!byId("search").value && byId("company-filter").value==="" && byId("class-filter").value==="";
+    byId("table-scroll").scrollTop=0;
+  }
+  function applyFilters() {
+    clearTimeout(searchTimer);
+    const query=byId("search").value.trim();
+    const terms=(query.match(/"[^"]+"|\S+/g)||[]).map(function (term) { return fold(term.replace(/^"|"$/g,"")); }).filter(Boolean);
+    const companySelection=byId("company-filter").value, classSelection=byId("class-filter").value;
+    const company=companySelection==="" ? null : companies[Number(companySelection)];
+    const classification=classSelection==="" ? null : classifications[Number(classSelection)];
+    filtered=rows.filter(function (row) {
+      return (company===null || row.company===company) && (classification===null || row.classification===classification) && terms.every(function (term) { return row.search.includes(term); });
+    });
+    const sort=byId("sort").value, key=sort.indexOf("company-")===0 ? "company" : "name", descending=sort.endsWith("-desc");
+    filtered.sort(function (a,b) {
+      const primary=collator.compare(a[key],b[key]);
+      if (primary) return descending ? -primary : primary;
+      return collator.compare(a.name,b.name) || collator.compare(a.company,b.company) || collator.compare(a.email,b.email) || a.sequence-b.sequence;
+    });
+    byId("name-heading").setAttribute("aria-sort",key==="name" ? descending ? "descending" : "ascending" : "none");
+    byId("company-heading").setAttribute("aria-sort",key==="company" ? descending ? "descending" : "ascending" : "none");
+    currentPage=1;
+    render();
+  }
+  byId("search").addEventListener("input",function () {
+    clearTimeout(searchTimer);
+    searchTimer=setTimeout(applyFilters,130);
+  });
+  ["company-filter","class-filter","sort"].forEach(function (id) { byId(id).addEventListener("change",applyFilters); });
+  byId("clear").addEventListener("click",function () {
+    byId("search").value="";
+    byId("company-filter").value="";
+    byId("class-filter").value="";
+    applyFilters();
+    byId("search").focus();
+  });
+  byId("page-size").addEventListener("change",function () { pageSize=Number(byId("page-size").value);currentPage=1;render(); });
+  byId("previous").addEventListener("click",function () { if (currentPage>1) { currentPage--;render(); } });
+  byId("next").addEventListener("click",function () { if (currentPage*pageSize<filtered.length) { currentPage++;render(); } });
+  document.addEventListener("keydown",function (event) {
+    if (event.key==="/" && !/input|select|textarea/i.test(document.activeElement.tagName) && !event.metaKey && !event.ctrlKey && !event.altKey) {
+      event.preventDefault();byId("search").focus();
+    }
+  });
+  applyFilters();
+})();
+</script>
+</body>
+</html>
+

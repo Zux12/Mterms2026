@@ -63,6 +63,8 @@ setupMtermsIrc(
 );
 
 
+app.use('/connect-admin', require('./oilandgas/connect-owner').createConnectOwnerRouter({database:()=>mongoose.connection.useDb('oilandgas',{useCache:true}).db}));
+
 const oilandgasMembershipRouter = require('./oilandgas/membership');
 app.use('/api/oilandgas/membership', oilandgasMembershipRouter);
 app.use('/api/oilandgas/contact', require('./oilandgas/contact'));
@@ -194,3 +196,4 @@ mongoose.connect(
     process.exit(1);
 
   });
+
