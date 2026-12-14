@@ -149,7 +149,9 @@ function createConnectOwnerRouter(options = {}) {
     next();
   });
   router.use((req, res, next) => {
-    res.set({ 'Cache-Control': 'no-store, private', Pragma: 'no-cache', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY', 'Cross-Origin-Resource-Policy': 'same-origin', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'" });
+    // no-referrer turns navigation form POST Origin into null (Fetch §3.2).
+    // same-origin retains the exact Origin required by login/logout CSRF checks.
+    res.set({ 'Cache-Control': 'no-store, private', Pragma: 'no-cache', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'same-origin', 'X-Frame-Options': 'DENY', 'Cross-Origin-Resource-Policy': 'same-origin', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'" });
     res.vary('Cookie');
     if (!req.secure) return req.method === 'GET' || req.method === 'HEAD' ? res.redirect(308, origin + req.originalUrl) : res.status(400).type('text').send('HTTPS required.');
     next();
