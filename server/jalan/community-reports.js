@@ -46,7 +46,7 @@ function createService({repository,secret,now=Date.now,id=()=>crypto.randomUUID(
 }
 function createRouter({express,mongoose,env=process.env,traffic=require('./private-traffic')}){
  const {createFlowService,quoteConditions}=traffic;
- const router=express.Router(),buckets=new Map(),db=mongoose.connection.useDb('jalan_navigation',{useCache:true});
+ const router=express.Router(),rateLimiter=require('./community-rate-limiter').createCommunityRateLimiter(),db=mongoose.connection.useDb('jalan_navigation',{useCache:true});
  const schema=new mongoose.Schema({_id:String,revision:Number,events:[mongoose.Schema.Types.Mixed],expiresAt:Date},{versionKey:false,collection:'community_report_buckets'});schema.index({expiresAt:1},{expireAfterSeconds:0});
  const Model=db.models.CommunityReportBucket||db.model('CommunityReportBucket',schema);
  const repository={get:key=>Model.findById(key).lean(),async cas(key,revision,value){try{const r=await Model.updateOne({_id:key,revision},{$set:value},{upsert:revision===0});return r.modifiedCount===1||r.upsertedCount===1;}catch(e){if(e.code===11000)return false;throw e;}},async nearby(position,at){
@@ -61,16 +61,8 @@ function createRouter({express,mongoose,env=process.env,traffic=require('./priva
  router.get('/health',(_req,res)=>res.json({ok:true,service:'jalan-community-reports',version:3,flowVersion:3,etaVersion:1}));
  router.use(express.json({limit:'12kb'}));
  router.use((req,res,next)=>{
-  const at=Date.now();
-  for(const [key,b]of buckets)if(b.until<=at)buckets.delete(key);
-  // Traffic observations from phones behind one carrier address must not use
-  // the request allowance for explicit reports, votes or nearby lookups.
-  const scope=req.path==='/flow/observe'?'observe':(req.path==='/flow/read'||req.path==='/flow/eta')?'read':'reports';
-  const key=scope+'|'+(req.ip||'unknown'),b=buckets.get(key)||{n:0,until:at+60000};
-  if(buckets.size>=10000&&!buckets.has(key))return res.status(429).json({error:'Please try again shortly.'});
-  buckets.set(key,b);
-  const limit=scope==='observe'?1200:scope==='read'?240:60;
-  if(++b.n>limit)return res.status(429).json({error:'Please try again shortly.'});
+  // Preserve independent observation, read/ETA and report quotas without retaining raw IP keys.
+  if(!rateLimiter.allow(req.path,req.ip))return res.status(429).json({error:'Please try again shortly.'});
   if(!env.JALAN_HASH_SECRET||env.JALAN_HASH_SECRET.length<32)return res.status(503).json({error:'Reporting service is not configured.'});
   if(Buffer.byteLength(JSON.stringify(req.body||{}))>12000)return res.status(413).json({error:'Report is too large.'});
   next();
