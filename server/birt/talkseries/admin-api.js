@@ -8,6 +8,7 @@ const {createSpeakerService}=require('./speaker-admin');
 const {createSponsorService}=require('./sponsor-admin');
 const {createParticipantService}=require('./participant-admin');
 const {createAttendanceService}=require('./attendance-admin');
+const {createFeedbackService}=require('./feedback-admin');
 const SESSION_MS=8*60*60*1000;
 const WINDOW_MS=15*60*1000;
 const MAX_ATTEMPTS=8;
@@ -136,12 +137,12 @@ async function createAdminService({db,env=process.env,clock=()=>Date.now(),passw
     const transition={approve:['draft','approved'],reopen:['approved','draft']}[action];
     if(!transition)throw fail(400,'Unsupported action');
     const now=new Date(clock());
-    const doc=await events.findOneAndUpdate({year,sessionNumber,status:transition[0]},
+    const doc=await events.findOneAndUpdate({year,sessionNumber,status:transition[0],privateCompletedAt:{$exists:false}},
       {$set:{status:transition[1],registrationOpen:false,updatedAt:now},$push:{history:{$each:[{action,at:now}],$slice:-100}}},{returnDocument:'after'});
     if(!doc)throw fail(409,'Session not found or state conflict');
     return doc;
   }
-  return {login,auth,logout,list,create,edit,change,speaker:createSpeakerService({db,auth,clock}),sponsor:createSponsorService({db,auth,clock}),participant:createParticipantService({db,auth,clock}),attendance:createAttendanceService({db,auth,clock})};
+  return {login,auth,logout,list,create,edit,change,speaker:createSpeakerService({db,auth,clock}),sponsor:createSponsorService({db,auth,clock}),participant:createParticipantService({db,auth,clock}),attendance:createAttendanceService({db,auth,clock}),feedback:createFeedbackService({db,auth,clock})};
 }
 function createRouter(express,service){
  const r=express.Router();r.use((req,res,next)=>{res.set('Cache-Control','no-store');next();});
@@ -182,9 +183,15 @@ function createRouter(express,service){
  r.post('/attendance/preview',wrap(async(req,res)=>res.json(await service.attendance.preview(h(req),o(req),req.body))));
  r.post('/attendance',wrap(async(req,res)=>res.json(await service.attendance.save(h(req),o(req),req.body))));
  r.get('/attendance-export',wrap(async(req,res)=>res.json(await service.attendance.exportRows(h(req),o(req),req.query))));
+ r.get('/feedback',wrap(async(req,res)=>res.json(await service.feedback.list(h(req),o(req),req.query))));
+ r.post('/feedback/private-complete',wrap(async(req,res)=>res.json(await service.feedback.complete(h(req),o(req),req.body))));
+ r.post('/feedback',wrap(async(req,res)=>res.json(await service.feedback.save(h(req),o(req),req.body))));
+ r.post('/feedback/readiness',wrap(async(req,res)=>res.json(await service.feedback.decide(h(req),o(req),req.body))));
+ r.get('/feedback-report',wrap(async(req,res)=>res.json(await service.feedback.exportSummary(h(req),o(req),req.query))));
  return r;
 }
 module.exports={verifyPassword,cleanDraft,createAdminService,createRouter,bearer,originAllowed};
+
 
 
 
