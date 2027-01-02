@@ -5,6 +5,7 @@ const scrypt=promisify(crypto.scrypt);
 const {DB_NAME,collection,policy}=require('./foundation');
 const {verifySchema}=require('./schema-migration');
 const {createSpeakerService}=require('./speaker-admin');
+const {createSponsorService}=require('./sponsor-admin');
 const SESSION_MS=8*60*60*1000;
 const WINDOW_MS=15*60*1000;
 const MAX_ATTEMPTS=8;
@@ -120,6 +121,7 @@ async function createAdminService({db,env=process.env,clock=()=>Date.now(),passw
     if(!draft.registrationOpensAt)update.$unset={registrationOpensAt:''};
     const filter={year,sessionNumber,status:'draft'};
     // A linked speaker snapshot cannot be changed through free-text event editing.
+    if(draft.sponsorSlots)filter.sponsorLinks={$exists:false};
     if(draft.mainSpeaker)filter.$or=[{speakerApplicationId:{$exists:false}},{mainSpeaker:draft.mainSpeaker}];
     const doc=await events.findOneAndUpdate(filter,update,{returnDocument:'after'});
     if(!doc)throw fail(409,'Only draft events can be edited');
@@ -137,7 +139,7 @@ async function createAdminService({db,env=process.env,clock=()=>Date.now(),passw
     if(!doc)throw fail(409,'Session not found or state conflict');
     return doc;
   }
-  return {login,auth,logout,list,create,edit,change,speaker:createSpeakerService({db,auth,clock})};
+  return {login,auth,logout,list,create,edit,change,speaker:createSpeakerService({db,auth,clock}),sponsor:createSponsorService({db,auth,clock})};
 }
 function createRouter(express,service){
  const r=express.Router();r.use((req,res,next)=>{res.set('Cache-Control','no-store');next();});
@@ -157,7 +159,19 @@ function createRouter(express,service){
  r.post('/speaker-applications/:id/invitation',wrap(async(req,res)=>res.json(await service.speaker.invitation(h(req),o(req),req.params.id,req.body))));
  r.post('/speaker-applications/:id/assign',wrap(async(req,res)=>res.json(await service.speaker.assign(h(req),o(req),req.params.id,req.body))));
  r.post('/speaker-detach',wrap(async(req,res)=>res.json(await service.speaker.detach(h(req),o(req),req.body))));
+ r.get('/sponsors',wrap(async(req,res)=>res.json(await service.sponsor.listSponsors(h(req),o(req)))));
+ r.post('/sponsors',wrap(async(req,res)=>res.status(201).json(await service.sponsor.createSponsor(h(req),o(req),req.body))));
+ r.get('/sponsorships',wrap(async(req,res)=>res.json(await service.sponsor.listApplications(h(req),o(req)))));
+ r.post('/sponsorships',wrap(async(req,res)=>res.status(201).json(await service.sponsor.createApplication(h(req),o(req),req.body))));
+ r.post('/sponsorships/:id/review',wrap(async(req,res)=>res.json(await service.sponsor.review(h(req),o(req),req.params.id,req.body))));
+ r.post('/sponsorships/:id/quote',wrap(async(req,res)=>res.json(await service.sponsor.updateQuote(h(req),o(req),req.params.id,req.body))));
+ r.post('/sponsorships/:id/benefits',wrap(async(req,res)=>res.json(await service.sponsor.updateBenefits(h(req),o(req),req.params.id,req.body))));
+ r.post('/sponsorships/:id/invoice',wrap(async(req,res)=>res.status(201).json(await service.sponsor.draftInvoice(h(req),o(req),req.params.id))));
+ r.post('/sponsorships/:id/assign',wrap(async(req,res)=>res.json(await service.sponsor.assign(h(req),o(req),req.params.id,req.body))));
+ r.post('/sponsor-detach',wrap(async(req,res)=>res.json(await service.sponsor.detach(h(req),o(req),req.body))));
+ r.get('/sponsor-invoices',wrap(async(req,res)=>res.json(await service.sponsor.listInvoices(h(req),o(req)))));
  return r;
 }
 module.exports={verifyPassword,cleanDraft,createAdminService,createRouter,bearer,originAllowed};
+
 
