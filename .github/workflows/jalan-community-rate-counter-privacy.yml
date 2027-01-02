@@ -1,0 +1,21 @@
+name: JALAN original community rate counter privacy
+on:
+  pull_request:
+    paths:
+      - 'server/jalan/community-rate-limiter.js'
+      - 'server/jalan/community-rate-limiter.test.js'
+      - 'server/jalan/community-reports.js'
+      - '.github/workflows/jalan-community-rate-counter-privacy.yml'
+permissions:
+  contents: read
+jobs:
+  local-unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: node --check server/jalan/community-reports.js
+      - run: node --test server/jalan/community-rate-limiter.test.js
