@@ -9,6 +9,7 @@ const {createSponsorService}=require('./sponsor-admin');
 const {createParticipantService}=require('./participant-admin');
 const {createAttendanceService}=require('./attendance-admin');
 const {createFeedbackService}=require('./feedback-admin');
+const {createCertificateService}=require('./certificate-admin');
 const SESSION_MS=8*60*60*1000;
 const WINDOW_MS=15*60*1000;
 const MAX_ATTEMPTS=8;
@@ -142,7 +143,8 @@ async function createAdminService({db,env=process.env,clock=()=>Date.now(),passw
     if(!doc)throw fail(409,'Session not found or state conflict');
     return doc;
   }
-  return {login,auth,logout,list,create,edit,change,speaker:createSpeakerService({db,auth,clock}),sponsor:createSponsorService({db,auth,clock}),participant:createParticipantService({db,auth,clock}),attendance:createAttendanceService({db,auth,clock}),feedback:createFeedbackService({db,auth,clock})};
+  const feedback=createFeedbackService({db,auth,clock});
+  return {login,auth,logout,list,create,edit,change,speaker:createSpeakerService({db,auth,clock}),sponsor:createSponsorService({db,auth,clock}),participant:createParticipantService({db,auth,clock}),attendance:createAttendanceService({db,auth,clock}),feedback,certificate:createCertificateService({db,auth,feedback,clock})};
 }
 function createRouter(express,service){
  const r=express.Router();r.use((req,res,next)=>{res.set('Cache-Control','no-store');next();});
@@ -188,9 +190,15 @@ function createRouter(express,service){
  r.post('/feedback',wrap(async(req,res)=>res.json(await service.feedback.save(h(req),o(req),req.body))));
  r.post('/feedback/readiness',wrap(async(req,res)=>res.json(await service.feedback.decide(h(req),o(req),req.body))));
  r.get('/feedback-report',wrap(async(req,res)=>res.json(await service.feedback.exportSummary(h(req),o(req),req.query))));
+ r.get('/certificates',wrap(async(req,res)=>res.json(await service.certificate.list(h(req),o(req),req.query))));
+ r.get('/certificate-candidates',wrap(async(req,res)=>res.json(await service.certificate.candidates(h(req),o(req),req.query))));
+ r.post('/certificate-preview',wrap(async(req,res)=>res.json(await service.certificate.preview(h(req),o(req),req.body))));
+ r.post('/certificate-verify',wrap(async(req,res)=>res.json(await service.certificate.verify(h(req),o(req),req.body))));
+ r.post('/certificates/:id/review',wrap(async(req,res)=>res.json(await service.certificate.change(h(req),o(req),req.params.id,req.body))));
  return r;
 }
 module.exports={verifyPassword,cleanDraft,createAdminService,createRouter,bearer,originAllowed};
+
 
 
 
