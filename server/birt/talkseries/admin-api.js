@@ -10,6 +10,7 @@ const {createParticipantService}=require('./participant-admin');
 const {createAttendanceService}=require('./attendance-admin');
 const {createFeedbackService}=require('./feedback-admin');
 const {createCertificateService}=require('./certificate-admin');
+const {createFinanceService}=require('./finance-admin');
 const SESSION_MS=8*60*60*1000;
 const WINDOW_MS=15*60*1000;
 const MAX_ATTEMPTS=8;
@@ -144,7 +145,7 @@ async function createAdminService({db,env=process.env,clock=()=>Date.now(),passw
     return doc;
   }
   const feedback=createFeedbackService({db,auth,clock});
-  return {login,auth,logout,list,create,edit,change,speaker:createSpeakerService({db,auth,clock}),sponsor:createSponsorService({db,auth,clock}),participant:createParticipantService({db,auth,clock}),attendance:createAttendanceService({db,auth,clock}),feedback,certificate:createCertificateService({db,auth,feedback,clock})};
+  return {login,auth,logout,list,create,edit,change,speaker:createSpeakerService({db,auth,clock}),sponsor:createSponsorService({db,auth,clock}),participant:createParticipantService({db,auth,clock}),attendance:createAttendanceService({db,auth,clock}),feedback,certificate:createCertificateService({db,auth,feedback,clock}),finance:createFinanceService({db,auth,clock})};
 }
 function createRouter(express,service){
  const r=express.Router();r.use((req,res,next)=>{res.set('Cache-Control','no-store');next();});
@@ -195,9 +196,18 @@ function createRouter(express,service){
  r.post('/certificate-preview',wrap(async(req,res)=>res.json(await service.certificate.preview(h(req),o(req),req.body))));
  r.post('/certificate-verify',wrap(async(req,res)=>res.json(await service.certificate.verify(h(req),o(req),req.body))));
  r.post('/certificates/:id/review',wrap(async(req,res)=>res.json(await service.certificate.change(h(req),o(req),req.params.id,req.body))));
+ r.get('/finance',wrap(async(req,res)=>res.json(await service.finance.list(h(req),o(req),req.query))));
+ r.post('/finance/invoices/:id/record',wrap(async(req,res)=>res.json(await service.finance.recordInvoice(h(req),o(req),req.params.id,req.body))));
+ r.post('/finance/invoices/:id/payment',wrap(async(req,res)=>res.json(await service.finance.recordPayment(h(req),o(req),req.params.id,req.body))));
+ r.post('/finance/invoices/:id/payment-review',wrap(async(req,res)=>res.json(await service.finance.reviewPayment(h(req),o(req),req.params.id,req.body))));
+ r.post('/finance/invoices/:id/void',wrap(async(req,res)=>res.json(await service.finance.voidInvoice(h(req),o(req),req.params.id,req.body))));
+ r.post('/finance/expenses',wrap(async(req,res)=>res.status(201).json(await service.finance.recordExpense(h(req),o(req),req.body))));
+ r.post('/finance/expenses/:id/void',wrap(async(req,res)=>res.json(await service.finance.voidExpense(h(req),o(req),req.params.id,req.body))));
+ r.get('/finance-report',wrap(async(req,res)=>res.json(await service.finance.report(h(req),o(req)))));
  return r;
 }
 module.exports={verifyPassword,cleanDraft,createAdminService,createRouter,bearer,originAllowed};
+
 
 
 
