@@ -18,9 +18,46 @@ async function verifyPassword(password,encoded){
   const key=await scrypt(password,Buffer.from(match[1],'hex'),64);
   return crypto.timingSafeEqual(key,Buffer.from(match[2],'hex'));
 }
+function plainObject(value,fields,label){
+  if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(k=>!fields.includes(k)))throw fail(400,'Invalid '+label);
+}
+function optionalText(value,max,label){
+  if(value===undefined)return '';
+  if(typeof value!=='string'||value.length>max)throw fail(400,'Invalid '+label);
+  return value.trim();
+}
+function cleanSpeaker(value){
+  plainObject(value,['name','affiliation','designation','bio'],'main speaker');
+  return {name:optionalText(value.name,200,'speaker name'),affiliation:optionalText(value.affiliation,200,'speaker affiliation'),designation:optionalText(value.designation,200,'speaker designation'),bio:optionalText(value.bio,4000,'speaker bio')};
+}
+function cleanTeamsUrl(value){
+  const raw=optionalText(value,4096,'Teams meeting link');
+  if(!raw)return '';
+  let url;try{url=new URL(raw);}catch{throw fail(400,'Invalid Teams meeting link');}
+  if(url.protocol!=='https:'||url.username||url.password||url.port||
+     !['teams.microsoft.com','teams.live.com','teams.cloud.microsoft'].includes(url.hostname)||
+     !/^\/(?:l\/meetup-join|meet)\/[^/]/.test(url.pathname))throw fail(400,'Use a direct HTTPS Microsoft Teams meeting link');
+  return url.href;
+}
+function cleanSponsorSlots(value){
+  if(!Array.isArray(value)||value.length>2)throw fail(400,'At most two sponsor slots');
+  const seen=new Set();
+  return value.map(slot=>{
+    plainObject(slot,['slot','organization','speakerName','talkTitle','videoType'],'sponsor slot');
+    if(![1,2].includes(slot.slot)||seen.has(slot.slot))throw fail(400,'Invalid or duplicate sponsor slot');
+    seen.add(slot.slot);
+    const videoType=slot.videoType===undefined?'none':slot.videoType;
+    if(!['none','corporate','product'].includes(videoType))throw fail(400,'Invalid sponsor video type');
+    const organization=optionalText(slot.organization,200,'sponsor organization');
+    const speakerName=optionalText(slot.speakerName,200,'sponsor speaker');
+    const talkTitle=optionalText(slot.talkTitle,300,'sponsor talk title');
+    if(!organization&&(speakerName||talkTitle||videoType!=='none'))throw fail(400,'Sponsor organization required for occupied slot');
+    return {slot:slot.slot,organization,speakerName,talkTitle,videoType,videoSeconds:videoType==='none'?0:30};
+  }).sort((a,b)=>a.slot-b.slot);
+}
 function cleanDraft(input){
   if(!input||typeof input!=='object'||Array.isArray(input))throw fail(400,'Invalid event');
-  const allowed=new Set(['year','sessionNumber','title','description','startsAt','registrationOpensAt']);
+  const allowed=new Set(['year','sessionNumber','title','description','startsAt','registrationOpensAt','mainSpeaker','teamsJoinUrl','sponsorSlots']);
   if(Object.keys(input).some(k=>!allowed.has(k)))throw fail(400,'Unexpected event field');
   const {year,sessionNumber,title,description,startsAt,registrationOpensAt}=input;
   if(!Number.isInteger(year)||year<2027||year>2100||!Number.isInteger(sessionNumber)||sessionNumber<1||sessionNumber>12)throw fail(400,'Invalid session');
@@ -32,7 +69,7 @@ function cleanDraft(input){
   if(!Number.isFinite(+starts)||(opens&&(!Number.isFinite(+opens)||opens>starts)))throw fail(400,'Invalid date');
   const localYear=Number(new Intl.DateTimeFormat('en',{timeZone:'Asia/Kuala_Lumpur',year:'numeric'}).format(starts));
   if(localYear!==year)throw fail(400,'Session year conflicts with Malaysian event date');
-  return {year,sessionNumber,title:title.trim(),description:(description||'').trim(),startsAt:starts,endsAt:new Date(+starts+90*60000),...(opens?{registrationOpensAt:opens}:{})};
+  return {year,sessionNumber,title:title.trim(),description:(description||'').trim(),startsAt:starts,endsAt:new Date(+starts+90*60000),...(opens?{registrationOpensAt:opens}:{}),...(input.mainSpeaker!==undefined?{mainSpeaker:cleanSpeaker(input.mainSpeaker)}:{}),...(input.teamsJoinUrl!==undefined?{teamsJoinUrl:cleanTeamsUrl(input.teamsJoinUrl)}:{}),...(input.sponsorSlots!==undefined?{sponsorSlots:cleanSponsorSlots(input.sponsorSlots)}:{})};
 }
 function bearer(header){const m=/^Bearer ([a-f0-9]{64})$/.exec(header||'');return m?.[1]||null;}
 async function createAdminService({db,env=process.env,clock=()=>Date.now(),passwordCheck=verifyPassword,schemaCheck=verifySchema}={}){
