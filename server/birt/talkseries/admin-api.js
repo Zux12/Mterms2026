@@ -7,6 +7,7 @@ const {verifySchema}=require('./schema-migration');
 const {createSpeakerService}=require('./speaker-admin');
 const {createSponsorService}=require('./sponsor-admin');
 const {createParticipantService}=require('./participant-admin');
+const {createAttendanceService}=require('./attendance-admin');
 const SESSION_MS=8*60*60*1000;
 const WINDOW_MS=15*60*1000;
 const MAX_ATTEMPTS=8;
@@ -140,7 +141,7 @@ async function createAdminService({db,env=process.env,clock=()=>Date.now(),passw
     if(!doc)throw fail(409,'Session not found or state conflict');
     return doc;
   }
-  return {login,auth,logout,list,create,edit,change,speaker:createSpeakerService({db,auth,clock}),sponsor:createSponsorService({db,auth,clock}),participant:createParticipantService({db,auth,clock})};
+  return {login,auth,logout,list,create,edit,change,speaker:createSpeakerService({db,auth,clock}),sponsor:createSponsorService({db,auth,clock}),participant:createParticipantService({db,auth,clock}),attendance:createAttendanceService({db,auth,clock})};
 }
 function createRouter(express,service){
  const r=express.Router();r.use((req,res,next)=>{res.set('Cache-Control','no-store');next();});
@@ -177,9 +178,14 @@ function createRouter(express,service){
  r.post('/registrations/:id/cancel',wrap(async(req,res)=>res.json(await service.participant.cancel(h(req),o(req),req.params.id))));
  r.get('/registration-stats',wrap(async(req,res)=>res.json(await service.participant.stats(h(req),o(req)))));
  r.get('/registration-export',wrap(async(req,res)=>res.json(await service.participant.exportRegistrations(h(req),o(req),req.query))));
+ r.get('/attendance',wrap(async(req,res)=>res.json(await service.attendance.list(h(req),o(req),req.query))));
+ r.post('/attendance/preview',wrap(async(req,res)=>res.json(await service.attendance.preview(h(req),o(req),req.body))));
+ r.post('/attendance',wrap(async(req,res)=>res.json(await service.attendance.save(h(req),o(req),req.body))));
+ r.get('/attendance-export',wrap(async(req,res)=>res.json(await service.attendance.exportRows(h(req),o(req),req.query))));
  return r;
 }
 module.exports={verifyPassword,cleanDraft,createAdminService,createRouter,bearer,originAllowed};
+
 
 
 
