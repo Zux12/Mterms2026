@@ -4,6 +4,7 @@ const {promisify}=require('node:util');
 const scrypt=promisify(crypto.scrypt);
 const {DB_NAME,collection,policy}=require('./foundation');
 const {verifySchema}=require('./schema-migration');
+const {createSpeakerService}=require('./speaker-admin');
 const SESSION_MS=8*60*60*1000;
 const WINDOW_MS=15*60*1000;
 const MAX_ATTEMPTS=8;
@@ -117,7 +118,10 @@ async function createAdminService({db,env=process.env,clock=()=>Date.now(),passw
     const now=new Date(clock());
     const update={$set:{...draft,registrationOpen:false,updatedAt:now},$push:{history:{$each:[{action:'edit',at:now}],$slice:-100}}};
     if(!draft.registrationOpensAt)update.$unset={registrationOpensAt:''};
-    const doc=await events.findOneAndUpdate({year,sessionNumber,status:'draft'},update,{returnDocument:'after'});
+    const filter={year,sessionNumber,status:'draft'};
+    // A linked speaker snapshot cannot be changed through free-text event editing.
+    if(draft.mainSpeaker)filter.$or=[{speakerApplicationId:{$exists:false}},{mainSpeaker:draft.mainSpeaker}];
+    const doc=await events.findOneAndUpdate(filter,update,{returnDocument:'after'});
     if(!doc)throw fail(409,'Only draft events can be edited');
     return doc;
   }
@@ -133,7 +137,7 @@ async function createAdminService({db,env=process.env,clock=()=>Date.now(),passw
     if(!doc)throw fail(409,'Session not found or state conflict');
     return doc;
   }
-  return {login,auth,logout,list,create,edit,change};
+  return {login,auth,logout,list,create,edit,change,speaker:createSpeakerService({db,auth,clock})};
 }
 function createRouter(express,service){
  const r=express.Router();r.use((req,res,next)=>{res.set('Cache-Control','no-store');next();});
@@ -144,6 +148,16 @@ function createRouter(express,service){
  r.post('/events',wrap(async(req,res)=>res.status(201).json(await service.create(req.get('Authorization'),req.get('Origin'),req.body))));
  r.put('/events/:year/:session',wrap(async(req,res)=>res.json(await service.edit(req.get('Authorization'),req.get('Origin'),Number(req.params.year),Number(req.params.session),req.body))));
  r.post('/events/:year/:session/:action',wrap(async(req,res)=>res.json(await service.change(req.get('Authorization'),req.get('Origin'),Number(req.params.year),Number(req.params.session),req.params.action))));
+ const h=req=>req.get('Authorization'),o=req=>req.get('Origin');
+ r.get('/speakers',wrap(async(req,res)=>res.json(await service.speaker.listSpeakers(h(req),o(req)))));
+ r.post('/speakers',wrap(async(req,res)=>res.status(201).json(await service.speaker.createSpeaker(h(req),o(req),req.body))));
+ r.get('/speaker-applications',wrap(async(req,res)=>res.json(await service.speaker.listApplications(h(req),o(req)))));
+ r.post('/speaker-applications',wrap(async(req,res)=>res.status(201).json(await service.speaker.createApplication(h(req),o(req),req.body))));
+ r.post('/speaker-applications/:id/review',wrap(async(req,res)=>res.json(await service.speaker.review(h(req),o(req),req.params.id,req.body))));
+ r.post('/speaker-applications/:id/invitation',wrap(async(req,res)=>res.json(await service.speaker.invitation(h(req),o(req),req.params.id,req.body))));
+ r.post('/speaker-applications/:id/assign',wrap(async(req,res)=>res.json(await service.speaker.assign(h(req),o(req),req.params.id,req.body))));
+ r.post('/speaker-detach',wrap(async(req,res)=>res.json(await service.speaker.detach(h(req),o(req),req.body))));
  return r;
 }
 module.exports={verifyPassword,cleanDraft,createAdminService,createRouter,bearer,originAllowed};
+
