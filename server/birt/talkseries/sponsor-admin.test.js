@@ -1,0 +1,41 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict'),{randomBytes}=require('node:crypto'),{isDeepStrictEqual}=require('node:util');
+const {createSponsorService,sponsorInput,applicationInput,benefits}=require('./sponsor-admin');
+const {publicEvent}=require('./foundation');
+function harness(){
+ const records={sponsors:[],sponsorships:[],invoices:[],events:[{year:2027,sessionNumber:1,status:'draft',registrationOpen:false,title:'Original'},{year:2027,sessionNumber:2,status:'approved',registrationOpen:false,title:'Other'},{year:2027,sessionNumber:3,status:'draft',registrationOpen:false,title:'Third'}]};
+ const matches=(d,q)=>Object.entries(q).every(([k,v])=>v&&typeof v==='object'&&'$exists' in v?Object.hasOwn(d,k)===v.$exists:isDeepStrictEqual(d[k],v));
+ const db={databaseName:'birtlab_talkseries',collection:n=>{const rows=records[n];return {find:q=>({sort:()=>({limit:()=>({toArray:async()=>rows.filter(d=>matches(d,q))})})}),findOne:async q=>rows.find(d=>matches(d,q)),insertOne:async d=>{if(rows.some(x=>x._id===d._id))throw Object.assign(Error(),{code:11000});rows.push(d);},findOneAndUpdate:async(q,u)=>{const d=rows.find(d=>matches(d,q));if(!d)return null;Object.assign(d,u.$set);for(const k of Object.keys(u.$unset||{}))delete d[k];return d;}};}};
+ return {records,s:createSponsorService({db,auth:async(h,o)=>{if(o!=='allowed')throw Object.assign(Error(),{status:403});if(h!=='token')throw Object.assign(Error(),{status:401});},objectId:v=>v??randomBytes(12).toString('hex')})};
+}
+const company={organization:'Example Co',country:'Malaysia',category:'Lab instruments',contactName:'Example',email:'x@example.invalid'};
+const input={packageType:'single',sessionNumbers:[1],presenter:'Example',talkTitle:'Example presentation',videoType:'corporate',videoUrl:'https://example.invalid/video',slidesUrl:'https://example.invalid/slides',quoteSen:200000};
+test('strict sponsor validation, package capacity and integer sen',()=>{assert.throws(()=>sponsorInput({...company,email:'x'}));assert.throws(()=>applicationInput({...input,sessionNumbers:[1,1]}));assert.throws(()=>applicationInput({...input,packageType:'quarterly'}));assert.throws(()=>applicationInput({...input,quoteSen:1.2}));assert.throws(()=>applicationInput({...input,videoUrl:'javascript:alert(1)'}));assert.throws(()=>applicationInput({...input,paid:true}));assert.equal(applicationInput(input).videoSeconds,30);});
+test('all sponsor routes require private auth',async()=>{const {s}=harness();for(const [method,args] of [['listSponsors',[]],['listApplications',[]],['listInvoices',[]],['createSponsor',[company]],['createApplication',[input]],['review',['id',{}]],['updateQuote',['id',{}]],['updateBenefits',['id',{}]],['draftInvoice',['id']],['assign',['id',{}]],['detach',[{}]]]){await assert.rejects(s[method]('','allowed',...args),{status:401});await assert.rejects(s[method]('token','bad',...args),{status:403});}});
+test('sponsor manual approval, private slot rules, benefit checklist and idempotent draft invoice',async()=>{
+ const {records,s}=harness(),h='token',o='allowed';
+ const p=await s.createSponsor(h,o,company);await assert.rejects(s.createSponsor(h,o,{...company,organization:'EXAMPLE  CO'}),{status:409});
+ const a=await s.createApplication(h,o,{...input,sponsorId:p._id});assert.equal(a.status,'pending');await s.updateQuote(h,o,a._id,{quoteSen:200000});
+ const target={sessionNumber:1,slot:1,competitionChecked:true};
+ await assert.rejects(s.assign(h,o,a._id,target),{status:409});
+ await assert.rejects(s.draftInvoice(h,o,a._id),{status:409});
+ await assert.rejects(s.review(h,o,a._id,{decision:'approved',videoReviewed:false,slidesReviewed:true}),{status:409});
+ await s.review(h,o,a._id,{decision:'approved',videoReviewed:true,slidesReviewed:true});await assert.rejects(s.updateQuote(h,o,a._id,{quoteSen:100}),{status:409});
+ await assert.rejects(s.review(h,o,a._id,{decision:'rejected',videoReviewed:false,slidesReviewed:false}),{status:409});
+ await assert.rejects(s.assign(h,o,a._id,{...target,sessionNumber:3}),{status:409});
+ const e=await s.assign(h,o,a._id,target);assert.equal(e.registrationOpen,false);assert.equal(e.title,'Original');assert.equal(publicEvent(e),null);assert.equal(e.sponsorSlots[0].videoSeconds,30);assert.equal(e.sponsorSlots[0].videoUrl,undefined);
+ await assert.rejects(s.assign(h,o,a._id,{...target,slot:2}),{status:409});
+ const competitor=await s.createSponsor(h,o,{...company,organization:'Competitor'});
+ const b=await s.createApplication(h,o,{...input,sponsorId:competitor._id});
+ await s.review(h,o,b._id,{decision:'approved',videoReviewed:true,slidesReviewed:true});
+ await assert.rejects(s.assign(h,o,b._id,{...target,slot:2}),{status:409});
+ const other=await s.createSponsor(h,o,{...company,organization:'Other Co',category:'Publisher'});
+ const c=await s.createApplication(h,o,{...input,sponsorId:other._id});
+ await s.review(h,o,c._id,{decision:'approved',videoReviewed:true,slidesReviewed:true});
+ await assert.rejects(s.assign(h,o,c._id,{...target,slot:2,competitionChecked:false}),{status:409});
+ await s.assign(h,o,c._id,{...target,slot:2});assert.equal(e.sponsorSlots.length,2);
+ const invoice=await s.draftInvoice(h,o,a._id);assert.equal(invoice.status,'draft');assert.equal(invoice.amountSen,200000);assert.equal(invoice.currency,'MYR');await assert.rejects(s.draftInvoice(h,o,a._id),{status:409});
+ await s.updateBenefits(h,o,a._id,{benefits:Object.fromEntries(benefits.map(k=>[k,true]))});assert.equal(a.benefits.report,true);
+ await s.detach(h,o,{sessionNumber:1,slot:1});assert.equal(e.sponsorSlots.length,1);await s.detach(h,o,{sessionNumber:1,slot:2});assert.equal(e.sponsorLinks,undefined);assert.equal(records.invoices.length,1);
+});
+test('approved sessions cannot receive reservations and quotes may remain unset',async()=>{const {s}=harness(),p=await s.createSponsor('token','allowed',company),a=await s.createApplication('token','allowed',{...input,sessionNumbers:[2],sponsorId:p._id,quoteSen:null});await s.review('token','allowed',a._id,{decision:'approved',videoReviewed:true,slidesReviewed:true});await assert.rejects(s.assign('token','allowed',a._id,{sessionNumber:2,slot:1,competitionChecked:true}),{status:409});await assert.rejects(s.draftInvoice('token','allowed',a._id),{status:409});});
