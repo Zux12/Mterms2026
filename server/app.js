@@ -110,6 +110,12 @@ require('./birt/talkseries/production-mount').mountAdmin({
   getClient:()=>mongoose.connection.readyState===1 ? mongoose.connection.getClient() : null
 });
 
+/* Public read-only Talk Series calendar; never exposes draft records or join links. */
+require('./birt/talkseries/public-calendar').mountPublic({
+  app,
+  getClient:()=>mongoose.connection.readyState===1 ? mongoose.connection.getClient() : null
+});
+
 /* ===== Sessions (cross-site cookie for www.mterms2026.com -> herokuapp) ===== */
 app.use(session({
   name: 'mterms.sid',
