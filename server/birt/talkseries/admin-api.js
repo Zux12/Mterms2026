@@ -1,0 +1,112 @@
+'use strict';
+const crypto=require('node:crypto');
+const {promisify}=require('node:util');
+const scrypt=promisify(crypto.scrypt);
+const {DB_NAME,collection,policy}=require('./foundation');
+const {verifySchema}=require('./schema-migration');
+const SESSION_MS=8*60*60*1000;
+const WINDOW_MS=15*60*1000;
+const MAX_ATTEMPTS=8;
+const TOKEN=/^[a-f0-9]{64}$/;
+const HASH=/^scrypt\$([a-f0-9]{32})\$([a-f0-9]{128})$/;
+const sha=x=>crypto.createHash('sha256').update(x).digest('hex');
+const originAllowed=o=>o==='https://birtlab.com'||o==='https://www.birtlab.com';
+function fail(status,message){return Object.assign(Error(message),{status});}
+async function verifyPassword(password,encoded){
+  if(typeof password!=='string'||!password||Buffer.byteLength(password)>256||typeof encoded!=='string')return false;
+  const match=HASH.exec(encoded); if(!match)return false;
+  const key=await scrypt(password,Buffer.from(match[1],'hex'),64);
+  return crypto.timingSafeEqual(key,Buffer.from(match[2],'hex'));
+}
+function cleanDraft(input){
+  if(!input||typeof input!=='object'||Array.isArray(input))throw fail(400,'Invalid event');
+  const allowed=new Set(['year','sessionNumber','title','description','startsAt','registrationOpensAt']);
+  if(Object.keys(input).some(k=>!allowed.has(k)))throw fail(400,'Unexpected event field');
+  const {year,sessionNumber,title,description,startsAt,registrationOpensAt}=input;
+  if(!Number.isInteger(year)||year<2027||year>2100||!Number.isInteger(sessionNumber)||sessionNumber<1||sessionNumber>12)throw fail(400,'Invalid session');
+  if(typeof title!=='string'||!title.trim()||title.trim().length>300|| (description!==undefined&&(typeof description!=='string'|| description.length>8000)))throw fail(400,'Invalid event text');
+  const iso=/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?(?:Z|[+-]\d{2}:\d{2})$/;
+  if(typeof startsAt!=='string'||!iso.test(startsAt))throw fail(400,'Start needs explicit timezone');
+  if(registrationOpensAt!==undefined&&(typeof registrationOpensAt!=='string'||!iso.test(registrationOpensAt)))throw fail(400,'Registration needs explicit timezone');
+  const starts=new Date(startsAt), opens=registrationOpensAt===undefined?null:new Date(registrationOpensAt);
+  if(!Number.isFinite(+starts)||(opens&&(!Number.isFinite(+opens)||opens>starts)))throw fail(400,'Invalid date');
+  const localYear=Number(new Intl.DateTimeFormat('en',{timeZone:'Asia/Kuala_Lumpur',year:'numeric'}).format(starts));
+  if(localYear!==year)throw fail(400,'Session year conflicts with Malaysian event date');
+  return {year,sessionNumber,title:title.trim(),description:(description||'').trim(),startsAt:starts,endsAt:new Date(+starts+90*60000),...(opens?{registrationOpensAt:opens}:{})};
+}
+function bearer(header){const m=/^Bearer ([a-f0-9]{64})$/.exec(header||'');return m?.[1]||null;}
+async function createAdminService({db,env=process.env,clock=()=>Date.now(),passwordCheck=verifyPassword,schemaCheck=verifySchema}={}){
+  if(!db||db.databaseName!==DB_NAME||!policy(env).enabled||env.BIRT_TALKSERIES_ADMIN_ENABLED!=='true'||!HASH.test(env.BIRT_TALKSERIES_ADMIN_PASSWORD_HASH||''))throw Error('Admin unavailable');
+  const schema=await schemaCheck(db);if(!schema.ready)throw Error('Database schema not verified');
+  const sessions=collection(db,'admin_sessions'),settings=collection(db,'settings'),events=collection(db,'events');
+  async function login(password,origin){
+    if(!originAllowed(origin))throw fail(403,'Origin not permitted');
+    if(typeof password!=='string'||!password||Buffer.byteLength(password)>256)throw fail(400,'Invalid password');
+    const now=clock(),bucket=Math.floor(now/WINDOW_MS);
+    // One durable, atomic fixed-window counter; no IP collection and no per-request rows.
+    const rate=await settings.findOneAndUpdate({_id:'admin-login-rate'},[{$set:{
+      attempts:{$cond:[{$eq:['$bucket',bucket]},{$add:[{$ifNull:['$attempts',0]},1]},1]},bucket
+    }}],{upsert:true,returnDocument:'after'});
+    if(!rate||rate.attempts>MAX_ATTEMPTS)throw fail(429,'Too many attempts; try again later');
+    if(!await passwordCheck(password,env.BIRT_TALKSERIES_ADMIN_PASSWORD_HASH))throw fail(401,'Invalid password');
+    const token=crypto.randomBytes(32).toString('hex'),expiresAt=new Date(now+SESSION_MS);
+    await sessions.insertOne({tokenHash:sha(token),expiresAt,createdAt:new Date(now)});
+    return {token,expiresAt}; // token transported only via HTTPS and never logged or persisted raw
+  }
+  async function auth(header,origin){
+    if(!originAllowed(origin))throw fail(403,'Origin not permitted');
+    const token=bearer(header);if(!token||!TOKEN.test(token))throw fail(401,'Sign in required');
+    const tokenHash=sha(token),doc=await sessions.findOne({tokenHash,expiresAt:{$gt:new Date(clock())}});
+    if(!doc)throw fail(401,'Sign in required');
+    return tokenHash;
+  }
+  async function logout(header,origin){const tokenHash=await auth(header,origin);await sessions.deleteOne({tokenHash});}
+  async function list(header,origin,year){
+    await auth(header,origin);
+    if(!Number.isInteger(year)||year<2027||year>2100)throw fail(400,'Invalid year');
+    return events.find({year}).sort({sessionNumber:1}).limit(12).toArray();
+  }
+  async function create(header,origin,input){
+    await auth(header,origin);
+    const draft=cleanDraft(input),now=new Date(clock());
+    const record={...draft,status:'draft',registrationOpen:false,createdAt:now,updatedAt:now,history:[{action:'create',at:now}]};
+    try{const result=await events.insertOne(record);return {...record,_id:result.insertedId};}
+    catch(e){if(e.code===11000)throw fail(409,'Session already exists');throw e;}
+  }
+  async function edit(header,origin,year,sessionNumber,input){
+    await auth(header,origin);
+    const draft=cleanDraft(input);
+    if(draft.year!==year||draft.sessionNumber!==sessionNumber)throw fail(400,'Session identity cannot change');
+    const now=new Date(clock());
+    const update={$set:{...draft,registrationOpen:false,updatedAt:now},$push:{history:{$each:[{action:'edit',at:now}],$slice:-100}}};
+    if(!draft.registrationOpensAt)update.$unset={registrationOpensAt:''};
+    const doc=await events.findOneAndUpdate({year,sessionNumber,status:'draft'},update,{returnDocument:'after'});
+    if(!doc)throw fail(409,'Only draft events can be edited');
+    return doc;
+  }
+  async function change(header,origin,year,sessionNumber,action){
+    await auth(header,origin);
+    if(!Number.isInteger(year)||year<2027||year>2100||!Number.isInteger(sessionNumber)||sessionNumber<1||sessionNumber>12)throw fail(400,'Invalid session');
+    // Only non-public review states are implemented. No publication or registrations.
+    const transition={approve:['draft','approved'],reopen:['approved','draft']}[action];
+    if(!transition)throw fail(400,'Unsupported action');
+    const now=new Date(clock());
+    const doc=await events.findOneAndUpdate({year,sessionNumber,status:transition[0]},
+      {$set:{status:transition[1],registrationOpen:false,updatedAt:now},$push:{history:{$each:[{action,at:now}],$slice:-100}}},{returnDocument:'after'});
+    if(!doc)throw fail(409,'Session not found or state conflict');
+    return doc;
+  }
+  return {login,auth,logout,list,create,edit,change};
+}
+function createRouter(express,service){
+ const r=express.Router();r.use((req,res,next)=>{res.set('Cache-Control','no-store');next();});
+ const wrap=fn=>async(req,res)=>{try{await fn(req,res);}catch(e){const status=[400,401,403,409,429].includes(e.status)?e.status:503;res.status(status).json({error:status===503?'Talk Series admin unavailable':e.message});}};
+ r.post('/login',wrap(async(req,res)=>res.json(await service.login(req.body?.password,req.get('Origin')))));
+ r.post('/logout',wrap(async(req,res)=>{await service.logout(req.get('Authorization'),req.get('Origin'));res.status(204).end();}));
+ r.get('/events',wrap(async(req,res)=>res.json(await service.list(req.get('Authorization'),req.get('Origin'),Number(req.query.year)))));
+ r.post('/events',wrap(async(req,res)=>res.status(201).json(await service.create(req.get('Authorization'),req.get('Origin'),req.body))));
+ r.put('/events/:year/:session',wrap(async(req,res)=>res.json(await service.edit(req.get('Authorization'),req.get('Origin'),Number(req.params.year),Number(req.params.session),req.body))));
+ r.post('/events/:year/:session/:action',wrap(async(req,res)=>res.json(await service.change(req.get('Authorization'),req.get('Origin'),Number(req.params.year),Number(req.params.session),req.params.action))));
+ return r;
+}
+module.exports={verifyPassword,cleanDraft,createAdminService,createRouter,bearer,originAllowed};
