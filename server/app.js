@@ -104,6 +104,12 @@ const allowed = new Set([
   next();
 });
 
+/* Isolated private BIRT Talk Series API; disabled unless explicitly configured. */
+require('./birt/talkseries/production-mount').mountAdmin({
+  app, express,
+  getClient:()=>mongoose.connection.readyState===1 ? mongoose.connection.getClient() : null
+});
+
 /* ===== Sessions (cross-site cookie for www.mterms2026.com -> herokuapp) ===== */
 app.use(session({
   name: 'mterms.sid',
