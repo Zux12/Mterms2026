@@ -6,6 +6,7 @@ const {DB_NAME,collection,policy}=require('./foundation');
 const {verifySchema}=require('./schema-migration');
 const {createSpeakerService}=require('./speaker-admin');
 const {createSponsorService}=require('./sponsor-admin');
+const {createParticipantService}=require('./participant-admin');
 const SESSION_MS=8*60*60*1000;
 const WINDOW_MS=15*60*1000;
 const MAX_ATTEMPTS=8;
@@ -139,7 +140,7 @@ async function createAdminService({db,env=process.env,clock=()=>Date.now(),passw
     if(!doc)throw fail(409,'Session not found or state conflict');
     return doc;
   }
-  return {login,auth,logout,list,create,edit,change,speaker:createSpeakerService({db,auth,clock}),sponsor:createSponsorService({db,auth,clock})};
+  return {login,auth,logout,list,create,edit,change,speaker:createSpeakerService({db,auth,clock}),sponsor:createSponsorService({db,auth,clock}),participant:createParticipantService({db,auth,clock})};
 }
 function createRouter(express,service){
  const r=express.Router();r.use((req,res,next)=>{res.set('Cache-Control','no-store');next();});
@@ -170,8 +171,15 @@ function createRouter(express,service){
  r.post('/sponsorships/:id/assign',wrap(async(req,res)=>res.json(await service.sponsor.assign(h(req),o(req),req.params.id,req.body))));
  r.post('/sponsor-detach',wrap(async(req,res)=>res.json(await service.sponsor.detach(h(req),o(req),req.body))));
  r.get('/sponsor-invoices',wrap(async(req,res)=>res.json(await service.sponsor.listInvoices(h(req),o(req)))));
+ r.get('/participants',wrap(async(req,res)=>res.json(await service.participant.listPeople(h(req),o(req),req.query))));
+ r.get('/registrations',wrap(async(req,res)=>res.json(await service.participant.listRegistrations(h(req),o(req),req.query))));
+ r.post('/registrations',wrap(async(req,res)=>res.status(201).json(await service.participant.register(h(req),o(req),req.body))));
+ r.post('/registrations/:id/cancel',wrap(async(req,res)=>res.json(await service.participant.cancel(h(req),o(req),req.params.id))));
+ r.get('/registration-stats',wrap(async(req,res)=>res.json(await service.participant.stats(h(req),o(req)))));
+ r.get('/registration-export',wrap(async(req,res)=>res.json(await service.participant.exportRegistrations(h(req),o(req),req.query))));
  return r;
 }
 module.exports={verifyPassword,cleanDraft,createAdminService,createRouter,bearer,originAllowed};
+
 
 
