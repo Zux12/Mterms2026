@@ -5,7 +5,7 @@ const crypto=require('node:crypto');
 const {migrationPlan}=require('./schema-plan');
 const {applyEmptyMigration,verifySchema}=require('./schema-migration');
 const {cleanDraft,verifyPassword,createAdminService,bearer}=require('./admin-api');
-const {DB_NAME}=require('./foundation');
+const {DB_NAME,publicEvent}=require('./foundation');
 
 function fakeMigrationDb(){
  const info=migrationPlan().collections.map(c=>({name:c.name,options:{}}));
@@ -65,10 +65,30 @@ test('admin session, origin, durable throttle and nonpublic event states',async(
  await assert.rejects(service.create('',origin,draft),{status:401});
  const event=await service.create(header,origin,draft);assert.equal(event.status,'draft');assert.equal(event.registrationOpen,false);
  await assert.rejects(service.create(header,origin,draft),{status:409});
- await service.edit(header,origin,2027,1,{...draft,title:'Edited'});
+ const updated=await service.edit(header,origin,2027,1,{...draft,title:'Edited',mainSpeaker:{name:'Synthetic'},teamsJoinUrl:'https://teams.microsoft.com/meet/example',sponsorSlots:[{slot:1,organization:'Example',videoType:'product'}]});assert.equal(updated.mainSpeaker.name,'Synthetic');assert.equal(updated.sponsorSlots[0].videoSeconds,30);assert.equal(updated.registrationOpen,false);
  const approved=await service.change(header,origin,2027,1,'approve');assert.equal(approved.status,'approved');assert.equal(approved.registrationOpen,false);
  await assert.rejects(service.change(header,origin,2027,1,'publish'),{status:400});
  await service.logout(header,origin);await assert.rejects(service.auth(header,origin),{status:401});
  for(let i=0;i<6;i++)await assert.rejects(service.login('wrong',origin),{status:401});
  await assert.rejects(service.login('synthetic',origin),{status:429});
+});
+
+test('event details: two ordered sponsor slots, Teams host allowlist and private output',()=>{
+ const speaker={name:' Synthetic Speaker ',affiliation:'Example University',designation:'Researcher',bio:'Example bio'};
+ const slots=[{slot:2,organization:'Example Two',speakerName:'Presenter B',talkTitle:'Topic B',videoType:'product'},{slot:1,organization:'Example One',speakerName:'Presenter A',talkTitle:'Topic A',videoType:'corporate'}];
+ const details={...draft,mainSpeaker:speaker,teamsJoinUrl:'https://teams.microsoft.com/l/meetup-join/synthetic?context=example',sponsorSlots:slots};
+ const d=cleanDraft(details);
+ assert.equal(d.mainSpeaker.name,'Synthetic Speaker');
+ assert.deepEqual(d.sponsorSlots.map(s=>[s.slot,s.videoSeconds]),[[1,30],[2,30]]);
+ assert.equal(d.teamsJoinUrl,details.teamsJoinUrl);
+ assert.equal(cleanDraft({...draft,teamsJoinUrl:''}).teamsJoinUrl,'');
+ for(const url of ['http://teams.microsoft.com/meet/x','https://teams.microsoft.com.evil.invalid/meet/x','https://user@teams.microsoft.com/meet/x','https://teams.microsoft.com:444/meet/x','https://teams.microsoft.com/','javascript:alert(1)'])assert.throws(()=>cleanDraft({...draft,teamsJoinUrl:url}));
+ assert.throws(()=>cleanDraft({...draft,mainSpeaker:{name:'A',admin:true}}));
+ assert.throws(()=>cleanDraft({...draft,sponsorSlots:[slots[0],slots[0]]}));
+ assert.throws(()=>cleanDraft({...draft,sponsorSlots:[...slots,{slot:3}]}));
+ assert.throws(()=>cleanDraft({...draft,sponsorSlots:[{slot:1,videoType:'corporate'}]}));
+ assert.throws(()=>cleanDraft({...draft,sponsorSlots:[{...slots[0],videoSeconds:300}]}));
+ assert.equal(cleanDraft({...draft,sponsorSlots:[{slot:1,organization:'Example',videoType:'none'}]}).sponsorSlots[0].videoSeconds,0);
+ const pub=publicEvent({...d,_id:'synthetic',status:'published'});
+ for(const field of ['teamsJoinUrl','mainSpeaker','sponsorSlots'])assert.equal(Object.hasOwn(pub,field),false);
 });
