@@ -58,7 +58,7 @@ function intervalsInput(values){
  return values.map(x=>{fields(x,['join','leave']);const join=dateValue(x.join),leave=dateValue(x.leave);if(leave<=join)throw fail(400,'Leave must follow join');return {join,leave};});
 }
 function assessment(row,e,now){
- const a=row.attendance,registered=row.registrationStatus==='active',finished=now>=+new Date(e.endsAt),validStatus=['completed','archived'].includes(e.status),reasons=[];
+ const a=row.attendance,registered=row.registrationStatus==='active',finished=now>=+new Date(e.endsAt),validStatus=['completed','archived'].includes(e.status)||(e.status==='approved'&&e.privateCompletedAt instanceof Date&&+e.privateCompletedAt>=+new Date(e.endsAt)&&+e.privateCompletedAt<=now),reasons=[];
  if(!registered)reasons.push('Registration not active');if(!validStatus||!finished)reasons.push('Session not completed by time/status');if(!row.emailVerified)reasons.push('Email unverified');
  if(!a)reasons.push('Attendance not recorded');if(!a?.identityVerified)reasons.push('Identity not verified');if((a?.attendanceMinutes??0)<60)reasons.push('Below 60 minutes');if(!a?.checkIn)reasons.push('Check-in not recorded');if(!row.feedbackCompleted)reasons.push('Feedback not submitted');
  const eligible=finished&&validStatus&&row.emailVerified&&eligibleForCertificate({registered,identityVerified:a?.identityVerified,attendanceMinutes:a?.attendanceMinutes,checkIn:a?.checkIn,feedbackCompleted:row.feedbackCompleted});
@@ -115,3 +115,4 @@ function createAttendanceService({db,auth,clock=()=>Date.now(),objectId}){
  return {list,preview,save,exportRows};
 }
 module.exports={createAttendanceService,dateValue,parseCsv,reportRows,intervalsInput,bounds,assessment,asCsv};
+
